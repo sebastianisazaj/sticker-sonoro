@@ -35,7 +35,10 @@ const img = new ImageEditor($('img-canvas'), {
 });
 
 // What's in step 1: a still image, an animated image (GIF/WebP) or a video.
-const media = { kind: 'image', video: null, linked: false, clipStart: 0, clipLen: 6, job: null, pendingSound: null, segKey: '' };
+const media = {
+  kind: 'image', video: null, linked: false, clipStart: 0, clipLen: 6, job: null, segKey: '',
+  sound: 'none', soundBuf: null, keep: null,
+};
 
 let hintTimer = 0;
 async function loadImageFile(file) {
@@ -44,7 +47,6 @@ async function loadImageFile(file) {
   if (!isVideo && file.type && !file.type.startsWith('image/')) { toast('That file isn’t an image, GIF or video.'); return; }
   const hadImage = !!img.src;
   cancelJob();
-  hideAsk();
   closeCurrentVideo();
   $('img-drop').hidden = true;
   $('img-editor').hidden = false;
@@ -90,6 +92,7 @@ function updateMediaUI() {
   $('clip-ctl').hidden = !isVid || media.linked;
   $('clip-linked').hidden = !isVid || !media.linked;
   $('anim-badge').hidden = !img.animated;
+  renderVsound();
 }
 
 // ----- video -----
@@ -112,9 +115,10 @@ async function loadVideo(file) {
   clipStart.max = String(Math.max(0, v.duration - media.clipLen));
   clipStart.value = '0';
   updateClipOutputs();
+  // Check the sound while the frames load, so the choice shows up quickly
+  probeVideoSound(file, v);
   await extractClip({ fresh: true });
   if (!img.src) throw new Error('Couldn’t read frames from that video.');
-  probeVideoSound(file, v);
 }
 
 function updateClipOutputs() {
@@ -192,38 +196,71 @@ function closeCurrentVideo() {
   media.video = null;
   media.linked = false;
   media.segKey = '';
+  media.sound = 'none';
+  media.soundBuf = null;
+  media.keep = null;
 }
 
-// Ask whether to keep the video's sound (only if it has one).
+// ----- "Use this video's sound?" — stays visible while a video is loaded -----
+// media.sound: 'checking' | 'ready' | 'none' | 'error'; media.keep: null | 'yes' | 'no'
 async function probeVideoSound(file, v) {
+  media.sound = 'checking';
+  renderVsound();
   const buf = await audio.probeVideoSound(file);
   if (media.video !== v) return;
-  if (!buf) { toast('This video has no sound. Add one in step 2.'); return; }
-  media.pendingSound = { buf, name: `Sound from ${v.name}` };
-  $('ask-audio').hidden = false;
+  media.soundBuf = buf;
+  media.sound = buf ? 'ready' : 'none';
+  renderVsound();
 }
 
-function hideAsk() {
-  $('ask-audio').hidden = true;
-  media.pendingSound = null;
+function renderVsound() {
+  const panel = $('vsound');
+  const isVid = media.kind === 'video' && !!media.video;
+  panel.hidden = !isVid;
+  if (!isVid) return;
+  const title = $('vsound-title');
+  const sub = $('vsound-sub');
+  const chips = $('vsound-chips');
+  const usingVideo = media.keep === 'yes' && audio.ready && audio.origin === 'video';
+  chips.hidden = media.sound !== 'ready';
+  $('vsound-ready').hidden = !usingVideo;
+  if (media.sound === 'checking') {
+    title.textContent = 'Use this video’s sound?';
+    sub.innerHTML = '<span class="spinner spinner--sm"></span>Checking the video’s sound…';
+  } else if (media.sound === 'none') {
+    title.textContent = 'This video has no sound';
+    sub.textContent = 'Add a sound in step 2: upload one, record your voice or take it from another video.';
+  } else {
+    title.textContent = 'Use this video’s sound?';
+    sub.textContent = media.keep === 'no'
+      ? 'OK. Add a sound in step 2. You can switch back to the video’s sound any time.'
+      : 'It plays in sync with the animation. You can change your mind any time.';
+  }
+  syncRadio('vsound-chips', 'keep', media.keep || '');
+  if (!media.keep) chips.querySelector('button').tabIndex = 0;
 }
 
-$('ask-yes').addEventListener('click', () => {
-  const p = media.pendingSound;
-  hideAsk();
-  if (!p || !media.video) return;
-  media.linked = true;
-  audio.useBuffer(p.buf, p.name, { source: 'video' });
+function setKeepSound(choice) {
+  if (!media.video || media.sound !== 'ready') return;
+  media.keep = choice;
+  if (choice === 'yes') {
+    media.linked = true;
+    audio.useBuffer(media.soundBuf, `Sound from ${media.video.name}`, { source: 'video' });
+    extractClip();
+    toast('Ready! The video’s sound is set.');
+  } else {
+    media.linked = false;
+    // Drop the video's sound only if that's what's loaded; keep any other sound
+    if (audio.ready && audio.origin === 'video') {
+      audio.clear();
+      changed();
+    }
+  }
   updateMediaUI();
-  extractClip();
-  toast('Using the video’s sound. Trim it in step 2.');
-});
-$('ask-no').addEventListener('click', () => {
-  hideAsk();
-  media.linked = false;
-  updateMediaUI();
-  $('step-audio').scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
+}
+
+radioGroup('vsound-chips', 'keep', (v) => setKeepSound(v));
+$('vsound-create').addEventListener('click', () => $('make').click());
 
 $('img-input').addEventListener('change', (e) => {
   const f = e.target.files[0];
@@ -263,10 +300,11 @@ const audio = new AudioEditor({
   onLoaded: (source) => {
     warmUpEncoder();
     // A different sound breaks the link with the video's animation
-    if (source !== 'video' && media.linked) {
+    if (source !== 'video' && (media.linked || media.keep === 'yes')) {
       media.linked = false;
-      updateMediaUI();
+      if (media.keep === 'yes') media.keep = 'no';
     }
+    updateMediaUI();
   },
 });
 
@@ -532,7 +570,6 @@ sendBtn.addEventListener('click', async () => {
 $('start-over').addEventListener('click', () => {
   stopSticker();
   cancelJob();
-  hideAsk();
   closeCurrentVideo();
   media.kind = 'image';
   audio.clear();

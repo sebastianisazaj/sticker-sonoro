@@ -798,3 +798,16 @@ input[type="range"]::-moz-range-thumb {
 }
 .clip-linked .ic { width: 18px; height: 18px; margin-top: 1px; color: var(--accent); }
 .anim-note { margin: 6px 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-3); font-size: .88rem; color: var(--ink-2); }
+
+/* ---------- Video sound choice (always visible while a video is loaded) ---------- */
+.vsound-body { flex: 1; min-width: 0; }
+#vsound .chips { margin-top: 2px; }
+#vsound .chip[aria-checked="true"] { background: var(--accent); color: var(--dark); box-shadow: 3px 3px 0 var(--line); }
+#vsound .chip .ic { width: 16px; height: 16px; display: none; }
+#vsound .chip[aria-checked="true"] .ic { display: block; }
+#vsound .chip:disabled { opacity: .5; cursor: progress; transform: none; }
+.spinner--sm { display: inline-block; width: 14px; height: 14px; border-width: 2px; margin-right: 8px; vertical-align: -2px; }
+.vsound-ready { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 2px solid var(--accent); }
+.vsound-ready p { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 10px; font-size: .9rem; color: var(--ink-2); }
+.vsound-ready p .ic { width: 18px; height: 18px; margin-top: 1px; color: var(--accent); stroke-width: 3; }
+.vsound-ready b { color: var(--ink); }

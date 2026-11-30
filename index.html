@@ -23,7 +23,7 @@
   <script type="importmap">
   {
     "imports": {
-      "./js/app.js": "./js/app.js?v=8ac23dc726",
+      "./js/app.js": "./js/app.js?v=bbd4ce5684",
       "./js/audio-editor.js": "./js/audio-editor.js?v=30d0196a2b",
       "./js/audio-export.js": "./js/audio-export.js?v=18a92a72c6",
       "./js/confetti.js": "./js/confetti.js?v=dd10aee1fd",
@@ -33,8 +33,8 @@
     }
   }
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=5fb6acdb7a">
-  <script type="module" src="./js/app.js?v=8ac23dc726"></script>
+  <link rel="stylesheet" href="css/styles.css?v=0dd764a28f">
+  <script type="module" src="./js/app.js?v=bbd4ce5684"></script>
   <!-- assets:end -->
 </head>
 <body>
@@ -130,14 +130,18 @@
         </label>
 
         <div class="editor" id="img-editor" hidden>
-          <div class="ask-audio" id="ask-audio" role="dialog" aria-labelledby="ask-audio-title" hidden>
+          <div class="ask-audio" id="vsound" hidden>
             <span class="ask-ic"><svg class="ic"><use href="#i-volume"/></svg></span>
-            <div>
-              <p class="ask-title" id="ask-audio-title">This video has sound. Keep it?</p>
-              <p class="ask-sub">Use the video’s own sound for the sticker, synced with the animation.</p>
-              <div class="row-actions">
-                <button type="button" class="btn btn--send btn--sm" id="ask-yes"><svg class="ic"><use href="#i-check"/></svg>Yes, keep its sound</button>
-                <button type="button" class="btn btn--ghost btn--sm" id="ask-no">No, I’ll add another sound</button>
+            <div class="vsound-body">
+              <p class="ask-title" id="vsound-title">Use this video’s sound?</p>
+              <p class="ask-sub" id="vsound-sub"><span class="spinner spinner--sm"></span>Checking the video’s sound…</p>
+              <div class="chips" id="vsound-chips" role="radiogroup" aria-labelledby="vsound-title" hidden>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-keep="yes"><svg class="ic"><use href="#i-check"/></svg>Yes, keep its sound</button>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-keep="no">No, I’ll add another sound</button>
+              </div>
+              <div class="vsound-ready" id="vsound-ready" hidden>
+                <p><svg class="ic"><use href="#i-check"/></svg><span><b>Ready!</b> The video’s sound is set. You can trim it in step 2 or create your sticker now.</span></p>
+                <button type="button" class="btn btn--send btn--sm" id="vsound-create"><svg class="ic"><use href="#i-sparkles"/></svg>Create my sticker</button>
               </div>
             </div>
           </div>
