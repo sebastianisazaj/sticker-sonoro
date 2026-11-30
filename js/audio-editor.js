@@ -8,7 +8,9 @@ const MIN_LEN = 0.3;
 const FULL_VIEW_MAX = 20;       // audios hasta 20 s se ven completos
 const VIEW_LEN = 16;            // si es más largo, ventana de 16 s + franja general
 const REC_MAX = 10;             // se graba hasta 10 s y luego se recorta
-const MAX_FILE = 80 * 1024 * 1024;
+const MAX_AUDIO_FILE = 80 * 1024 * 1024;
+const MAX_VIDEO_FILE = 300 * 1024 * 1024;
+const VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv|3gp|avi)$/i;
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const fmt = (t) => t.toLocaleString('es', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -18,7 +20,8 @@ export class AudioEditor {
   constructor({ onChange = () => {}, onError = () => {}, onLoaded = () => {} } = {}) {
     const $ = (id) => document.getElementById(id);
     this.el = {
-      pick: $('audio-pick'), input: $('audio-input'), recBtn: $('rec-start'), loading: $('audio-loading'),
+      pick: $('audio-pick'), input: $('audio-input'), videoInput: $('video-input'), recBtn: $('rec-start'),
+      loading: $('audio-loading'), loadingText: $('audio-loading-text'),
       recorder: $('recorder'), recTime: $('rec-time'), recProg: $('rec-progress'), recRing: $('rec-ring'), recStop: $('rec-stop'),
       editor: $('wave-editor'), name: $('audio-name'),
       wave: $('wave'), canvas: $('wave-canvas'), sel: $('sel'), hl: $('handle-l'), hr: $('handle-r'), playhead: $('playhead'),
@@ -54,11 +57,13 @@ export class AudioEditor {
   // ---------- carga ----------
   bind() {
     const { el } = this;
-    el.input.addEventListener('change', () => {
-      const f = el.input.files[0];
-      el.input.value = '';
-      if (f) this.loadFile(f);
-    });
+    for (const input of [el.input, el.videoInput]) {
+      input.addEventListener('change', () => {
+        const f = input.files[0];
+        input.value = '';
+        if (f) this.loadFile(f);
+      });
+    }
     el.recBtn.addEventListener('click', () => this.startRecording());
     el.recStop.addEventListener('click', () => this.stopRecording());
     el.change.addEventListener('click', () => { this.stop(); this.showPanel('pick'); });
@@ -81,12 +86,20 @@ export class AudioEditor {
     matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => this.layout());
   }
 
+  // Acepta audio o video: de un video se toma solo la pista de sonido.
   async loadFile(file) {
-    if (file.size > MAX_FILE) { this.onError('Ese archivo es muy pesado. Usa uno de menos de 80 MB.'); return; }
+    const isVideo = (file.type || '').startsWith('video/') || VIDEO_EXT.test(file.name || '');
+    const max = isVideo ? MAX_VIDEO_FILE : MAX_AUDIO_FILE;
+    if (file.size > max) {
+      this.onError(`Ese archivo es muy pesado. Usa uno de menos de ${Math.round(max / 1024 / 1024)} MB.`);
+      return;
+    }
     this.stop();
+    this.el.loadingText.textContent = isVideo ? 'Sacando el audio del video…' : 'Leyendo el audio…';
     this.el.loading.hidden = false;
     try {
-      await this.decode(await file.arrayBuffer(), file.name || 'audio', false);
+      const name = file.name || (isVideo ? 'video' : 'audio');
+      await this.decode(await file.arrayBuffer(), isVideo ? `Audio de ${name}` : name, false, isVideo);
     } catch (err) {
       this.onError(err.message || 'No pude leer ese audio.');
     } finally {
@@ -94,7 +107,7 @@ export class AudioEditor {
     }
   }
 
-  async decode(arrayBuffer, name, fromRecording) {
+  async decode(arrayBuffer, name, fromRecording, isVideo = false) {
     const ctx = this.audioCtx();
     let buf;
     try {
@@ -103,9 +116,11 @@ export class AudioEditor {
         if (p && p.then) p.then(resolve, reject);
       });
     } catch {
-      throw new Error('No pude leer ese audio. Prueba con MP3, M4A o WAV.');
+      throw new Error(isVideo
+        ? 'No pude sacar el audio de ese video: puede que no tenga sonido o que el formato no sea compatible. Prueba con un MP4.'
+        : 'No pude leer ese audio. Prueba con MP3, M4A o WAV.');
     }
-    if (!buf || buf.duration < 0.2) throw new Error('Ese audio está vacío o es demasiado corto.');
+    if (!buf || buf.duration < 0.2) throw new Error(isVideo ? 'Ese video no tiene sonido.' : 'Ese audio está vacío o es demasiado corto.');
 
     this.buffer = buf;
     this.envelope = buildEnvelope(buf);
@@ -255,8 +270,8 @@ export class AudioEditor {
     }
     const cs = getComputedStyle(document.documentElement);
     this.colors = {
-      a: cs.getPropertyValue('--violet').trim(),
-      b: cs.getPropertyValue('--pink').trim(),
+      a: cs.getPropertyValue('--wave-a').trim(),
+      b: cs.getPropertyValue('--wave-b').trim(),
       off: cs.getPropertyValue('--ink-3').trim(),
     };
     if (this.hasOverview) this.drawOverview();

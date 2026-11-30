@@ -6,15 +6,17 @@ Página web para preparar **stickers con audio** para WhatsApp: subes una imagen
 
 ## Cómo funciona
 
-1. **Imagen**: se recorta a 512 × 512 px (el tamaño de un sticker), con forma libre, redondeada, círculo o corazón, borde blanco tipo sticker y texto opcional. Se exporta en PNG con fondo transparente.
-2. **Audio**: subes un MP3, M4A, WAV, OGG (o un video) o grabas tu voz. Eliges el tramo en la onda (máximo 10 s), con suavizado de entrada/salida y subida de volumen opcionales. Se exporta en MP3 mono 44,1 kHz a 128 kbps.
+1. **Imagen**: se recorta a 512 × 512 px (el tamaño de un sticker), con forma libre, redondeada, círculo o corazón, borde blanco tipo sticker y texto opcional con 7 fuentes y tamaño ajustable. Se exporta en PNG con fondo transparente.
+2. **Audio**: subes un MP3, M4A, WAV u OGG, usas el sonido de un video (MP4, MOV, WebM) o grabas tu voz. Eliges el tramo en la onda (máximo 9,9 s), con suavizado de entrada/salida y subida de volumen opcionales. Se exporta en MP3 mono 44,1 kHz a 128 kbps.
 3. **Listo**: vista previa del sticker sonando, botones para guardar cada archivo y la guía para crearlo en WhatsApp:
    abrir un chat → stickers → **Crear sticker** → elegir la imagen → botón de **ondas de sonido** → importar el audio → enviar.
    Quien lo recibe lo toca para oírlo y lo puede guardar en **Favoritos**.
 
 ### ¿Por qué no hay botón «Añadir a WhatsApp»?
 
-WhatsApp todavía no permite que apps ni páginas externas instalen stickers con sonido (el soporte de audio para paquetes de terceros no está disponible). Por eso el último paso se hace dentro de la app. Cuando WhatsApp lo habilite, se puede agregar el botón.
+Un sticker con sonido no es un solo archivo. Según la ingeniería inversa publicada en GitHub, son dos archivos subidos por separado (un WebP y un audio Ogg Opus) enlazados dentro de un mensaje especial de WhatsApp (`audioStickerMessage`). Cuando una página o app comparte archivos con el menú de compartir, WhatsApp los recibe como una imagen y un audio sueltos. WhatsApp dice en [WhatsApp/stickers#1163](https://github.com/WhatsApp/stickers/issues/1163) que el audio para paquetes de terceros está en su hoja de ruta pero aún no está disponible.
+
+Por eso el último paso se hace dentro de la app, y solo funciona si la cuenta ya tiene el botón de ondas de sonido (WhatsApp lo está activando por etapas).
 
 ## Privacidad
 

@@ -6,7 +6,17 @@ const BORDER = 14;        // grosor del borde blanco
 const MAX_SRC = 1600;     // reducimos fotos grandes para que todo vaya fluido
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 4;
-const CAPTION_FONT = "'Unbounded', 'Arial Black', sans-serif";
+// Fuentes para el texto. k iguala el tamaño visual; stroke es el grosor del contorno.
+export const FONTS = {
+  unbounded: { family: "'Unbounded'", weight: 800, k: 1, stroke: 0.26 },
+  anton: { family: "'Anton'", weight: 400, k: 1.12, stroke: 0.2 },
+  bebas: { family: "'Bebas Neue'", weight: 400, k: 1.3, stroke: 0.18 },
+  archivo: { family: "'Archivo Black'", weight: 400, k: 1, stroke: 0.24 },
+  oswald: { family: "'Oswald'", weight: 700, k: 1.12, stroke: 0.2 },
+  bangers: { family: "'Bangers'", weight: 400, k: 1.15, stroke: 0.2 },
+  marker: { family: "'Permanent Marker'", weight: 400, k: 1, stroke: 0.2 },
+};
+const fontCss = (f, size) => `${f.weight} ${size}px ${f.family}, 'Arial Black', sans-serif`;
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -25,8 +35,13 @@ export class ImageEditor {
     this.border = true;
     this.caption = '';
     this.captionPos = 'bottom';
+    this.captionFont = 'unbounded';
+    this.captionSize = 64;
     this.layer = makeCanvas(OUT);
-    this.sil = makeCanvas(OUT);
+    this.sil = makeCanvas(OUT);                 // silueta (se lee en CPU)
+    this.silCtx = this.sil.getContext('2d', { willReadFrequently: true });
+    this.silGpu = makeCanvas(OUT);              // copia para estampar rápido
+    this.masked = makeCanvas(OUT);              // imagen recortada a la silueta
     this.pointers = new Map();
     this.gesture = null;
     this.raf = 0;
@@ -77,6 +92,14 @@ export class ImageEditor {
   setBorder(b) { this.border = b; this.changed(); }
   setCaption(t) { this.caption = t; this.changed(); }
   setCaptionPos(p) { this.captionPos = p; this.changed(); }
+  setCaptionSize(s) { this.captionSize = s; this.changed(); }
+  setCaptionFont(name) {
+    this.captionFont = FONTS[name] ? name : 'unbounded';
+    const f = FONTS[this.captionFont];
+    // Redibuja cuando la fuente termine de cargar
+    document.fonts?.load(fontCss(f, 48)).then(() => this.render()).catch(() => {});
+    this.changed();
+  }
   reset() {
     this.zoom = 1;
     this.ox = 0;
@@ -123,55 +146,81 @@ export class ImageEditor {
     L.restore();
     if (this.caption.trim()) this.drawCaption(L);
 
-    // 2) Borde blanco: silueta de la capa estampada alrededor
+    // 2) Borde blanco: silueta sólida de la capa, estampada alrededor.
+    //    La transparencia parcial se vuelve sólida (rampa corta) para que
+    //    los bordes suaves de un PNG no dejen "rayas fantasma".
     if (this.border) {
-      const S = this.sil.getContext('2d');
-      S.globalCompositeOperation = 'source-over';
+      const S = this.silCtx;
       S.clearRect(0, 0, OUT, OUT);
       S.drawImage(this.layer, 0, 0);
-      S.globalCompositeOperation = 'source-in';
-      S.fillStyle = '#ffffff';
-      S.fillRect(0, 0, OUT, OUT);
-      S.globalCompositeOperation = 'source-over';
-      const steps = 28;
-      for (const r of [BORDER * 0.5, BORDER]) {
+      const px = S.getImageData(0, 0, OUT, OUT);
+      const d = px.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const a = d[i + 3];
+        d[i] = 255;
+        d[i + 1] = 255;
+        d[i + 2] = 255;
+        d[i + 3] = a <= 24 ? 0 : a >= 72 ? 255 : (a - 24) * 5.3125;
+      }
+      S.putImageData(px, 0, 0);
+      const G = this.silGpu.getContext('2d');
+      G.clearRect(0, 0, OUT, OUT);
+      G.drawImage(this.sil, 0, 0);
+      const steps = 32;
+      for (const r of [BORDER * 0.35, BORDER * 0.7, BORDER]) {
         for (let i = 0; i < steps; i++) {
           const a = (i / steps) * Math.PI * 2;
-          C.drawImage(this.sil, Math.cos(a) * r, Math.sin(a) * r);
+          C.drawImage(this.silGpu, Math.cos(a) * r, Math.sin(a) * r);
         }
       }
+      // Quita los halos casi invisibles que quedarían por fuera del borde
+      const M = this.masked.getContext('2d');
+      M.globalCompositeOperation = 'source-over';
+      M.clearRect(0, 0, OUT, OUT);
+      M.drawImage(this.layer, 0, 0);
+      M.globalCompositeOperation = 'destination-in';
+      M.drawImage(this.silGpu, 0, 0);
+      M.globalCompositeOperation = 'source-over';
+      C.drawImage(this.masked, 0, 0);
+      return;
     }
     C.drawImage(this.layer, 0, 0);
   }
 
   drawCaption(L) {
     const text = this.caption.trim();
-    const maxW = OUT - PAD * 2 - 28;
-    let lines = [text];
-    let size = 76;
+    const f = FONTS[this.captionFont] || FONTS.unbounded;
+    const maxW = OUT - PAD * 2 - 24;
     const fits = (ls, sz) => {
-      L.font = `800 ${sz}px ${CAPTION_FONT}`;
+      L.font = fontCss(f, sz);
       return ls.every((l) => L.measureText(l).width <= maxW);
     };
-    while (size > 40 && !fits(lines, size)) size -= 2;
+    // Tamaño pedido; si no cabe, se parte en dos líneas o se reduce lo justo.
+    let size = Math.round(this.captionSize * f.k);
+    let lines = [text];
     if (!fits(lines, size)) {
-      lines = splitBalanced(text);
-      size = 60;
-      while (size > 20 && !fits(lines, size)) size -= 2;
+      let s1 = size;
+      while (s1 > 14 && !fits([text], s1)) s1 -= 2;
+      if (/\s/.test(text)) {
+        const two = splitBalanced(text);
+        let s2 = size;
+        while (s2 > 14 && !fits(two, s2)) s2 -= 2;
+        if (s2 > s1 * 1.15) { lines = two; size = s2; } else size = s1;
+      } else size = s1;
     }
-    L.font = `800 ${size}px ${CAPTION_FONT}`;
+    L.font = fontCss(f, size);
     L.textAlign = 'center';
     L.textBaseline = 'middle';
     L.lineJoin = 'round';
     L.miterLimit = 2;
-    const lh = size * 1.08;
+    const lh = size * 1.06;
     const total = lh * lines.length;
     const margin = PAD + 18;
     const y0 = this.captionPos === 'top' ? margin + lh / 2 : OUT - margin - total + lh / 2;
     lines.forEach((line, i) => {
       const y = y0 + i * lh;
-      L.lineWidth = Math.max(7, size * 0.26);
-      L.strokeStyle = '#17132B';
+      L.lineWidth = Math.max(5, size * f.stroke);
+      L.strokeStyle = '#0B1510';
       L.strokeText(line, OUT / 2, y);
       L.fillStyle = '#ffffff';
       L.fillText(line, OUT / 2, y);

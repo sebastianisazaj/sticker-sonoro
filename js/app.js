@@ -66,6 +66,12 @@ $('stage').addEventListener('drop', (e) => { e.preventDefault(); loadImageFile(e
 zoom.addEventListener('input', () => img.setZoom(+zoom.value, true));
 radioGroup('shape-chips', 'shape', (v) => img.setShape(v));
 radioGroup('caption-pos', 'pos', (v) => img.setCaptionPos(v));
+radioGroup('font-chips', 'font', (v) => img.setCaptionFont(v));
+const captionSize = $('caption-size');
+captionSize.addEventListener('input', () => {
+  $('caption-size-out').textContent = captionSize.value;
+  img.setCaptionSize(+captionSize.value);
+});
 $('border-toggle').addEventListener('change', (e) => img.setBorder(e.target.checked));
 $('caption').addEventListener('input', (e) => img.setCaption(e.target.value));
 $('img-reset').addEventListener('click', () => img.reset());
@@ -328,4 +334,5 @@ function kb(bytes) {
 
 syncRadio('shape-chips', 'shape', 'none');
 syncRadio('caption-pos', 'pos', 'bottom');
+syncRadio('font-chips', 'font', 'unbounded');
 refresh();

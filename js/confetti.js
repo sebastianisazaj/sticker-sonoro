@@ -1,6 +1,6 @@
 // Confeti ligero en un <canvas> fijo. Respeta "reducir movimiento".
 
-const COLORS = ['#FF4F9A', '#B8F04A', '#7A5CFF', '#FFCC33', '#2FD6A0', '#5CC8FF'];
+const COLORS = ['#16A34A', '#A3E635', '#0F5C36', '#D9A93A', '#34D399', '#E6EFE8'];
 
 export function burst({ x = 0.5, y = 0.3, count = 150 } = {}) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
