@@ -767,3 +767,34 @@ input[type="range"]::-moz-range-thumb {
 }
 .switch--long .opt { font-weight: 500; }
 .callout--long { margin-top: 12px; }
+
+/* ---------- GIF / video ---------- */
+.ask-audio {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px;
+  border: var(--bw) solid var(--line); border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface)); box-shadow: var(--shadow-sm);
+  animation: rise .45s cubic-bezier(.2, 1.25, .4, 1) both;
+}
+.ask-ic {
+  flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--accent); color: var(--dark); border: 2px solid var(--line);
+}
+.ask-ic .ic { width: 22px; height: 22px; }
+.ask-title { margin: 0; font-family: var(--display); font-weight: 600; font-size: 1.02rem; }
+.ask-sub { margin: 2px 0 10px; font-size: .88rem; color: var(--ink-2); }
+.stage-busy {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: color-mix(in srgb, var(--surface) 78%, transparent); font-weight: 700; font-size: .92rem;
+}
+.anim-badge {
+  position: absolute; top: 10px; left: 10px; padding: 3px 9px; border-radius: 999px;
+  background: var(--accent); color: var(--dark); border: 2px solid var(--line);
+  font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; pointer-events: none;
+}
+.clip { display: grid; gap: 14px; padding: 12px 14px; border: 2px dashed var(--line); border-radius: 14px; background: var(--surface-2); }
+.clip-linked {
+  display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface-2)); font-size: .88rem; font-weight: 600; color: var(--ink-2);
+}
+.clip-linked .ic { width: 18px; height: 18px; margin-top: 1px; color: var(--accent); }
+.anim-note { margin: 6px 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-3); font-size: .88rem; color: var(--ink-2); }

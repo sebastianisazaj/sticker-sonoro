@@ -131,7 +131,7 @@ export class AudioEditor {
     }
   }
 
-  async decode(arrayBuffer, name, fromRecording, isVideo = false) {
+  async decodeArrayBuffer(arrayBuffer, isVideo = false) {
     const ctx = this.audioCtx();
     let buf;
     try {
@@ -145,7 +145,30 @@ export class AudioEditor {
         : 'Couldn’t read that audio. Try MP3, M4A or WAV.');
     }
     if (!buf || buf.duration < 0.2) throw new Error(isVideo ? 'That video has no sound.' : 'That audio is empty or too short.');
+    return buf;
+  }
 
+  // Decodes a video's sound without using it. Returns null if it has none (or only silence).
+  async probeVideoSound(file) {
+    if (file.size > MAX_VIDEO_FILE) return null;
+    try {
+      const buf = await this.decodeArrayBuffer(await file.arrayBuffer(), true);
+      const env = buildEnvelope(buf);
+      return env.max > 0.004 ? buf : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async decode(arrayBuffer, name, fromRecording, isVideo = false) {
+    const buf = await this.decodeArrayBuffer(arrayBuffer, isVideo);
+    this.useBuffer(buf, name, { fromRecording, source: fromRecording ? 'record' : 'file' });
+  }
+
+  // source: 'file' | 'record' | 'video' (sound taken from the sticker's own video)
+  useBuffer(buf, name, { fromRecording = false, source = 'file' } = {}) {
+    this.stop();
+    this.origin = source;
     this.buffer = buf;
     this.envelope = buildEnvelope(buf);
     const dur = buf.duration;
@@ -163,7 +186,7 @@ export class AudioEditor {
     this.el.ovWrap.hidden = !this.hasOverview;
     this.showPanel('editor');
     requestAnimationFrame(() => this.layout());
-    this.onLoaded();
+    this.onLoaded(source);
     this.onChange();
   }
 

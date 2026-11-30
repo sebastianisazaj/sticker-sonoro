@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Sticker Sonoro for WhatsApp Web",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Send the stickers with sound you make in Sticker Sonoro from WhatsApp Web. Independent project, not affiliated with WhatsApp or Meta.",
   "icons": { "16": "icon.png", "48": "icon.png", "128": "icon.png" },
   "action": { "default_title": "Sticker Sonoro", "default_icon": "icon.png" },

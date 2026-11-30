@@ -4,7 +4,10 @@ import { ImageEditor } from './image-editor.js';
 import { AudioEditor } from './audio-editor.js';
 import { encodeMp3, encodeWav, warmUpEncoder } from './audio-export.js';
 import { burst } from './confetti.js';
-import { makeWhatsAppSticker, whatsappFormatSupported, blobToBase64, OPUS_RATE } from './wa-format.js';
+import { makeWhatsAppSticker, makeAnimatedWebp, whatsappFormatSupported, blobToBase64, OPUS_RATE } from './wa-format.js';
+import {
+  isVideoFile, mayBeAnimated, decodeAnimatedImage, openVideo, closeVideo, extractVideoFrames, closeFrames, ANIM_MAX_SECONDS,
+} from './media-frames.js';
 
 const $ = (id) => document.getElementById(id);
 const ua = navigator.userAgent;
@@ -31,24 +34,196 @@ const img = new ImageEditor($('img-canvas'), {
   onZoom: (z) => { zoom.value = z; },
 });
 
+// What's in step 1: a still image, an animated image (GIF/WebP) or a video.
+const media = { kind: 'image', video: null, linked: false, clipStart: 0, clipLen: 6, job: null, pendingSound: null, segKey: '' };
+
 let hintTimer = 0;
 async function loadImageFile(file) {
   if (!file) return;
-  if (file.type && !file.type.startsWith('image/')) { toast('That file isn’t an image.'); return; }
-  try {
-    await img.load(file);
-  } catch (err) {
-    toast(err.message);
-    return;
-  }
+  const isVideo = isVideoFile(file);
+  if (!isVideo && file.type && !file.type.startsWith('image/')) { toast('That file isn’t an image, GIF or video.'); return; }
+  const hadImage = !!img.src;
+  cancelJob();
+  hideAsk();
+  closeCurrentVideo();
   $('img-drop').hidden = true;
   $('img-editor').hidden = false;
+  try {
+    if (isVideo) {
+      await loadVideo(file);
+    } else {
+      busy(mayBeAnimated(file) ? 'Reading frames…' : '');
+      const frames = mayBeAnimated(file) ? await decodeAnimatedImage(file).catch(() => null) : null;
+      if (frames) {
+        img.setFrames(frames);
+        media.kind = 'gif';
+      } else {
+        await img.load(file);
+        media.kind = 'image';
+      }
+    }
+  } catch (err) {
+    toast(err.message || 'Couldn’t open that file.');
+    if (!hadImage) {
+      $('img-editor').hidden = true;
+      $('img-drop').hidden = false;
+    }
+    return;
+  } finally {
+    busy('');
+  }
   $('stage').classList.remove('is-touched');
   clearTimeout(hintTimer);
   hintTimer = setTimeout(() => $('stage').classList.add('is-touched'), 4500);
   syncRadio('shape-chips', 'shape', img.shape);
+  updateMediaUI();
   changed();
 }
+
+function busy(text) {
+  $('stage-busy').hidden = !text;
+  if (text) $('stage-busy-text').textContent = text;
+}
+
+function updateMediaUI() {
+  const isVid = media.kind === 'video' && !!media.video;
+  $('clip-ctl').hidden = !isVid || media.linked;
+  $('clip-linked').hidden = !isVid || !media.linked;
+  $('anim-badge').hidden = !img.animated;
+}
+
+// ----- video -----
+const clipStart = $('clip-start');
+const clipLen = $('clip-len');
+
+async function loadVideo(file) {
+  busy('Opening the video…');
+  const v = await openVideo(file);
+  media.video = v;
+  media.kind = 'video';
+  media.linked = false;
+  media.segKey = '';
+  const maxLen = Math.min(ANIM_MAX_SECONDS, v.duration);
+  media.clipStart = 0;
+  media.clipLen = Math.min(6, maxLen);
+  clipLen.min = String(Math.min(1, maxLen));
+  clipLen.max = String(maxLen);
+  clipLen.value = String(media.clipLen);
+  clipStart.max = String(Math.max(0, v.duration - media.clipLen));
+  clipStart.value = '0';
+  updateClipOutputs();
+  await extractClip({ fresh: true });
+  if (!img.src) throw new Error('Couldn’t read frames from that video.');
+  probeVideoSound(file, v);
+}
+
+function updateClipOutputs() {
+  $('clip-start-out').textContent = `${(+clipStart.value).toFixed(1)} s`;
+  $('clip-len-out').textContent = `${(+clipLen.value).toFixed(1)} s`;
+}
+
+let clipTimer = 0;
+function scheduleExtract(ms = 450) {
+  clearTimeout(clipTimer);
+  clipTimer = setTimeout(() => extractClip(), ms);
+}
+
+clipStart.addEventListener('input', () => {
+  media.clipStart = +clipStart.value;
+  updateClipOutputs();
+  scheduleExtract();
+});
+clipLen.addEventListener('input', () => {
+  media.clipLen = +clipLen.value;
+  const maxStart = Math.max(0, (media.video ? media.video.duration : 0) - media.clipLen);
+  clipStart.max = String(maxStart);
+  if (+clipStart.value > maxStart) { clipStart.value = String(maxStart); media.clipStart = maxStart; }
+  updateClipOutputs();
+  scheduleExtract();
+});
+
+// With the video's own sound, the animation follows the trimmed part of that sound.
+function segment() {
+  if (media.linked && audio.ready) {
+    return [audio.selStart, Math.max(0.5, Math.min(ANIM_MAX_SECONDS, audio.selEnd - audio.selStart))];
+  }
+  return [media.clipStart, media.clipLen];
+}
+
+async function extractClip({ fresh = false } = {}) {
+  const v = media.video;
+  if (!v) return;
+  const [start, len] = segment();
+  const key = `${start.toFixed(2)}|${len.toFixed(2)}`;
+  if (!fresh && key === media.segKey) return;
+  cancelJob();
+  const job = { aborted: false };
+  media.job = job;
+  busy('Reading frames… 0%');
+  try {
+    const frames = await extractVideoFrames(v, start, len, {
+      signal: job,
+      onProgress: (p) => { if (media.job === job) busy(`Reading frames… ${Math.round(p * 100)}%`); },
+    });
+    if (job.aborted || media.video !== v) { closeFrames(frames); return; }
+    img.setFrames(frames, { fresh });
+    media.segKey = key;
+    if (fresh) syncRadio('shape-chips', 'shape', img.shape);
+    updateMediaUI();
+    changed();
+  } catch (err) {
+    if (err.name !== 'AbortError') toast(err.message || 'Couldn’t read that video.');
+  } finally {
+    if (media.job === job) {
+      media.job = null;
+      busy('');
+    }
+  }
+}
+
+function cancelJob() {
+  if (media.job) media.job.aborted = true;
+  media.job = null;
+  clearTimeout(clipTimer);
+}
+
+function closeCurrentVideo() {
+  if (media.video) closeVideo(media.video);
+  media.video = null;
+  media.linked = false;
+  media.segKey = '';
+}
+
+// Ask whether to keep the video's sound (only if it has one).
+async function probeVideoSound(file, v) {
+  const buf = await audio.probeVideoSound(file);
+  if (media.video !== v) return;
+  if (!buf) { toast('This video has no sound. Add one in step 2.'); return; }
+  media.pendingSound = { buf, name: `Sound from ${v.name}` };
+  $('ask-audio').hidden = false;
+}
+
+function hideAsk() {
+  $('ask-audio').hidden = true;
+  media.pendingSound = null;
+}
+
+$('ask-yes').addEventListener('click', () => {
+  const p = media.pendingSound;
+  hideAsk();
+  if (!p || !media.video) return;
+  media.linked = true;
+  audio.useBuffer(p.buf, p.name, { source: 'video' });
+  updateMediaUI();
+  extractClip();
+  toast('Using the video’s sound. Trim it in step 2.');
+});
+$('ask-no').addEventListener('click', () => {
+  hideAsk();
+  media.linked = false;
+  updateMediaUI();
+  $('step-audio').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 $('img-input').addEventListener('change', (e) => {
   const f = e.target.files[0];
@@ -85,7 +260,14 @@ document.fonts?.load("800 48px 'Unbounded'").then(() => img.render()).catch(() =
 const audio = new AudioEditor({
   onChange: changed,
   onError: toast,
-  onLoaded: () => warmUpEncoder(),
+  onLoaded: (source) => {
+    warmUpEncoder();
+    // A different sound breaks the link with the video's animation
+    if (source !== 'video' && media.linked) {
+      media.linked = false;
+      updateMediaUI();
+    }
+  },
 });
 
 // Long audio (up to 3 min) only makes sense with option A, which needs a computer.
@@ -99,6 +281,7 @@ longToggle.addEventListener('change', () => {
 // ---------- Estado general ----------
 function changed() {
   if (state.result) state.stale = true;
+  if (media.linked) scheduleExtract(700); // re-sync the animation with the trimmed sound
   refresh();
 }
 
@@ -133,11 +316,24 @@ async function makeSticker() {
   if (btn.disabled) return;
   btn.classList.add('is-busy');
   btn.disabled = true;
-  $('make-label').textContent = 'Creando…';
+  $('make-label').textContent = 'Creating…';
   audio.stop();
   stopSticker();
   try {
-    const [png, clip] = await Promise.all([img.toBlob(), audio.renderClip()]);
+    const clip = await audio.renderClip();
+    // Still image → PNG. GIF/video → animated WebP.
+    let still;
+    let stillExt = 'png';
+    let stillMeta;
+    if (img.animated) {
+      const { blob, side } = await makeAnimatedWebp(img);
+      still = blob;
+      stillExt = 'webp';
+      stillMeta = `Animated WebP · ${side} px · ${kb(blob.size)}`;
+    } else {
+      still = await img.toBlob();
+      stillMeta = `PNG · 512 px · ${kb(still.size)}`;
+    }
     let aud;
     let ext = 'mp3';
     try {
@@ -154,11 +350,13 @@ async function makeSticker() {
     }
     const stamp = new Date().toTimeString().slice(0, 8).replace(/:/g, '');
     state.result = {
-      png, aud, ext,
+      png: still, aud, ext,
+      animated: img.animated,
+      pngMeta: stillMeta,
       dur: clip.duration,
-      pngName: `sticker-sonoro-${stamp}.png`,
+      pngName: `sticker-sonoro-${stamp}.${stillExt}`,
       audName: `sticker-sonoro-${stamp}.${ext}`,
-      pngUrl: URL.createObjectURL(png),
+      pngUrl: URL.createObjectURL(still),
       audUrl: URL.createObjectURL(aud),
     };
     state.stale = false;
@@ -178,7 +376,8 @@ function showResult() {
   $('sticker-img').src = r.pngUrl;
   $('file-thumb').src = r.pngUrl;
   $('guide-thumb').src = r.pngUrl;
-  $('png-meta').textContent = `PNG · 512 px · ${kb(r.png.size)}`;
+  $('png-meta').textContent = r.pngMeta;
+  $('anim-note').hidden = !r.animated;
   $('aud-meta').textContent = `${r.ext.toUpperCase()} · ${r.dur.toLocaleString('en', { maximumFractionDigits: 1 })} s · ${kb(r.aud.size)}`;
   player.src = r.audUrl;
 
@@ -302,13 +501,13 @@ sendBtn.addEventListener('click', async () => {
   stopSticker();
   try {
     setSend('Building the sticker in WhatsApp’s format…');
-    img.draw();
     const clip = await audio.renderClip(OPUS_RATE);
-    const pkg = await makeWhatsAppSticker(img.canvas, clip);
+    const pkg = await makeWhatsAppSticker(img, clip);
     const payload = {
       webp: await blobToBase64(pkg.webp),
       ogg: await blobToBase64(pkg.ogg),
       seconds: pkg.seconds,
+      side: pkg.side,
       openForward: true,
     };
     const res = await askExtension(payload, (t) => setSend(t));
@@ -332,8 +531,13 @@ sendBtn.addEventListener('click', async () => {
 // ---------- Hacer otro ----------
 $('start-over').addEventListener('click', () => {
   stopSticker();
+  cancelJob();
+  hideAsk();
+  closeCurrentVideo();
+  media.kind = 'image';
   audio.clear();
   img.clear();
+  updateMediaUI();
   if (state.result) {
     URL.revokeObjectURL(state.result.pngUrl);
     URL.revokeObjectURL(state.result.audUrl);

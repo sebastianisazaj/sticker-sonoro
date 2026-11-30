@@ -102,25 +102,51 @@
           <span class="num num--accent">1</span>
           <div>
             <h2 id="t-img">Pick your image</h2>
-            <p>Crop it, shape it and give it a sticker outline.</p>
+            <p>A photo, a GIF or a video. Crop it, shape it and give it a sticker outline.</p>
           </div>
         </div>
 
         <label class="dropzone" id="img-drop">
-          <input type="file" accept="image/*" id="img-input" class="sr-only">
+          <input type="file" accept="image/*,video/*,.gif,.mp4,.mov,.webm" id="img-input" class="sr-only">
           <span class="dz-icon"><svg class="ic"><use href="#i-image"/></svg></span>
-          <strong>Tap to choose a photo</strong>
-          <span class="muted">or drop it here · JPG, PNG or WebP</span>
+          <strong>Tap to choose a photo, GIF or video</strong>
+          <span class="muted">or drop it here · JPG, PNG, GIF, WebP, MP4 or MOV</span>
           <span class="dz-tip">Tip: a PNG with no background gets a perfect outline</span>
         </label>
 
         <div class="editor" id="img-editor" hidden>
+          <div class="ask-audio" id="ask-audio" role="dialog" aria-labelledby="ask-audio-title" hidden>
+            <span class="ask-ic"><svg class="ic"><use href="#i-volume"/></svg></span>
+            <div>
+              <p class="ask-title" id="ask-audio-title">This video has sound. Keep it?</p>
+              <p class="ask-sub">Use the video’s own sound for the sticker, synced with the animation.</p>
+              <div class="row-actions">
+                <button type="button" class="btn btn--send btn--sm" id="ask-yes"><svg class="ic"><use href="#i-check"/></svg>Yes, keep its sound</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="ask-no">No, I’ll add another sound</button>
+              </div>
+            </div>
+          </div>
+
           <div class="stage" id="stage">
             <canvas id="img-canvas" width="512" height="512" tabindex="0" aria-label="Sticker preview. Drag to move, use the arrow keys to move it and + or − to zoom."></canvas>
             <span class="stage-hint">Drag to move · pinch to zoom</span>
+            <span class="stage-busy" id="stage-busy" hidden><span class="spinner"></span><span id="stage-busy-text">Reading frames…</span></span>
+            <span class="anim-badge" id="anim-badge" hidden>Animated</span>
           </div>
 
           <div class="controls">
+            <div class="clip" id="clip-ctl" hidden>
+              <div class="field">
+                <label class="label" for="clip-start">Clip start <output class="opt" id="clip-start-out">0.0 s</output></label>
+                <input type="range" id="clip-start" min="0" max="0" step="0.1" value="0">
+              </div>
+              <div class="field">
+                <label class="label" for="clip-len">Clip length <output class="opt" id="clip-len-out">5.0 s</output></label>
+                <input type="range" id="clip-len" min="1" max="10" step="0.5" value="5">
+              </div>
+            </div>
+            <p class="clip-linked" id="clip-linked" hidden><svg class="ic"><use href="#i-waves"/></svg>The animation follows the part of the sound you pick in step 2 (up to 10 s, then it loops).</p>
+
             <div class="field">
               <label class="label" for="zoom">Zoom</label>
               <input type="range" id="zoom" min="0.5" max="4" step="0.01" value="1">
@@ -173,7 +199,7 @@
 
             <div class="row-actions">
               <button type="button" class="btn btn--ghost btn--sm" id="img-reset"><svg class="ic"><use href="#i-target"/></svg>Center</button>
-              <button type="button" class="btn btn--ghost btn--sm" id="img-change"><svg class="ic"><use href="#i-refresh"/></svg>Change photo</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="img-change"><svg class="ic"><use href="#i-refresh"/></svg>Change image</button>
             </div>
           </div>
         </div>
@@ -358,6 +384,7 @@
 
         <span class="opt-tag opt-tag--b">Option B · phone</span>
         <h3 class="guide-title guide-title--b">Put them together in WhatsApp on your phone</h3>
+        <p class="anim-note" id="anim-note" hidden>Animated sticker: in WhatsApp’s creator pick the <b>original GIF or video</b> from your gallery, then add the audio.</p>
         <ol class="guide">
           <li>
             <span class="g-n">1</span>

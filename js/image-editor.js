@@ -1,4 +1,7 @@
-// Editor de imagen: recorte cuadrado 512×512, forma, borde blanco y texto.
+// Image editor: 512×512 square crop, shape, white outline and text.
+// Works with a still image or with animation frames (GIF / video).
+
+import { closeFrames } from './media-frames.js';
 
 const OUT = 512;          // tamaño de un sticker de WhatsApp
 const PAD = 26;           // margen para que el borde quepa dentro del lienzo
@@ -45,10 +48,72 @@ export class ImageEditor {
     this.pointers = new Map();
     this.gesture = null;
     this.raf = 0;
+    this.frames = null;       // [{ img, ms }] when animated
+    this.frameIdx = 0;
+    this.animRaf = 0;
     this.bindGestures();
   }
 
+  get animated() { return !!this.frames; }
+  get animationMs() { return this.frames ? this.frames.reduce((s, f) => s + f.ms, 0) : 0; }
+
+  // fresh = new file (reset framing); otherwise just swap frames (same clip, new segment).
+  setFrames(frames, { fresh = true } = {}) {
+    const old = this.frames;
+    this.frames = frames;
+    this.src = frames[0].img;
+    this.frameIdx = 0;
+    if (old && old !== frames) closeFrames(old);
+    if (fresh) {
+      this.hasAlpha = detectAlpha(this.src);
+      this.shape = this.hasAlpha ? 'none' : 'rounded';
+      this.zoom = 1;
+      this.ox = 0;
+      this.oy = 0;
+      this.onZoom(this.zoom);
+    }
+    this.startAnimation();
+    this.render();
+  }
+
+  startAnimation() {
+    cancelAnimationFrame(this.animRaf);
+    const total = this.animationMs;
+    const t0 = performance.now();
+    const tick = (now) => {
+      if (!this.frames) return;
+      const idx = this.indexAt((now - t0) % total);
+      if (idx !== this.frameIdx) {
+        this.frameIdx = idx;
+        this.draw();
+      }
+      this.animRaf = requestAnimationFrame(tick);
+    };
+    this.animRaf = requestAnimationFrame(tick);
+  }
+
+  stopAnimation() {
+    cancelAnimationFrame(this.animRaf);
+    if (this.frames) closeFrames(this.frames);
+    this.frames = null;
+    this.frameIdx = 0;
+  }
+
+  indexAt(ms) {
+    let acc = 0;
+    for (let i = 0; i < this.frames.length; i++) {
+      acc += this.frames[i].ms;
+      if (ms < acc) return i;
+    }
+    return this.frames.length - 1;
+  }
+
+  currentImage() {
+    return this.frames ? this.frames[this.frameIdx].img : this.src;
+  }
+
   async load(file) {
+    this.stopAnimation();
     const { img, url } = await loadImage(file);
     try {
       const s = Math.min(1, MAX_SRC / Math.max(img.naturalWidth, img.naturalHeight));
@@ -73,6 +138,7 @@ export class ImageEditor {
   }
 
   clear() {
+    this.stopAnimation();
     this.src = null;
     this.caption = '';
     this.ctx.clearRect(0, 0, OUT, OUT);
@@ -127,9 +193,13 @@ export class ImageEditor {
   }
 
   draw() {
-    const C = this.ctx;
+    this.compose(this.ctx, this.currentImage());
+  }
+
+  // Draws the finished sticker (shape, outline, text) for one source image into C (512×512).
+  compose(C, img) {
     C.clearRect(0, 0, OUT, OUT);
-    if (!this.src) return;
+    if (!img) return;
 
     // 1) Capa con la imagen recortada en la forma elegida + texto
     const L = this.layer.getContext('2d');
@@ -142,7 +212,7 @@ export class ImageEditor {
     const w = this.src.width * s;
     const h = this.src.height * s;
     L.imageSmoothingQuality = 'high';
-    L.drawImage(this.src, OUT / 2 + this.ox - w / 2, OUT / 2 + this.oy - h / 2, w, h);
+    L.drawImage(img, OUT / 2 + this.ox - w / 2, OUT / 2 + this.oy - h / 2, w, h);
     L.restore();
     if (this.caption.trim()) this.drawCaption(L);
 
@@ -232,6 +302,62 @@ export class ImageEditor {
     return new Promise((resolve, reject) => {
       this.canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Couldn’t export the image'))), 'image/png');
     });
+  }
+
+  // Encodes the sticker as WebP frames: [{ webp: Blob, ms }].
+  //  - still image: 2 identical frames lasting staticMs in total (WhatsApp wants it animated);
+  //  - animation: resampled at `fps`, merging repeated frames.
+  // sample = n encodes only n evenly spaced frames and also returns the full frame count,
+  // to estimate the size before the real encode.
+  async encodeFrames({ side = OUT, fps = 12, quality = 0.8, staticMs = 2000, sample = 0 } = {}) {
+    const full = this.exportCanvas || (this.exportCanvas = makeCanvas(OUT));
+    const fctx = full.getContext('2d');
+    let target = full;
+    if (side !== OUT) {
+      target = this.sideCanvas && this.sideCanvas.width === side ? this.sideCanvas : (this.sideCanvas = makeCanvas(side));
+    }
+    const encode = async () => {
+      if (target !== full) {
+        const t = target.getContext('2d');
+        t.clearRect(0, 0, side, side);
+        t.imageSmoothingQuality = 'high';
+        t.drawImage(full, 0, 0, side, side);
+      }
+      const blob = await new Promise((r) => target.toBlob(r, 'image/webp', quality));
+      if (!blob || blob.type !== 'image/webp') throw new Error('This browser can’t create WebP images. Use Chrome or Edge.');
+      return blob;
+    };
+
+    if (!this.frames) {
+      this.compose(fctx, this.src);
+      const webp = await encode();
+      const half = Math.round(staticMs / 2);
+      return { frames: [{ webp, ms: half }, { webp, ms: Math.max(20, staticMs - half) }], count: 2 };
+    }
+
+    // Output timeline at the target fps
+    const total = this.animationMs;
+    const step = 1000 / fps;
+    let timeline = [];
+    if (this.frames.length / (total / 1000) <= fps + 0.01) {
+      // The source is already at or below the target fps: keep its exact timing
+      timeline = this.frames.map((f, idx) => ({ idx, ms: f.ms }));
+    } else {
+      for (let t = 0; t < total - 1; t += step) {
+        const idx = this.indexAt(t);
+        const ms = Math.min(step, total - t);
+        const last = timeline[timeline.length - 1];
+        if (last && last.idx === idx) last.ms += ms;
+        else timeline.push({ idx, ms });
+      }
+    }
+    const pick = sample ? timeline.filter((_, i) => i % Math.ceil(timeline.length / sample) === 0) : timeline;
+    const frames = [];
+    for (const f of pick) {
+      this.compose(fctx, this.frames[f.idx].img);
+      frames.push({ webp: await encode(), ms: Math.max(20, Math.round(f.ms)) });
+    }
+    return { frames, count: timeline.length };
   }
 
   // ----- gestos: arrastrar, pellizcar, rueda y teclado -----

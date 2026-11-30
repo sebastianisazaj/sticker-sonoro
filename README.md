@@ -6,7 +6,9 @@ A web app for making **WhatsApp stickers with sound**: pick an image, add audio 
 
 ## How it works
 
-1. **Image**: cropped to 512 × 512 px (sticker size), with free, rounded, circle or heart shape, a white sticker outline and optional text (7 fonts, adjustable size). Exported as a transparent PNG.
+1. **Image, GIF or video**: cropped to 512 × 512 px (sticker size), with free, rounded, circle or heart shape, a white sticker outline and optional text (7 fonts, adjustable size). A still image is exported as a transparent PNG; a GIF or video becomes an **animated sticker** (animated WebP, up to 10 s of animation that loops, kept under ~500 KB by lowering size/fps/quality step by step).
+   - **Video:** pick the clip start and length (up to 10 s). If the video has sound, the page asks **whether to keep it**; if you do, the video's sound loads in step 2 and the animation follows the part of the sound you trim.
+   - **GIF / animated WebP:** decoded with WebCodecs `ImageDecoder` (Chrome, Edge, Safari 17+).
 2. **Sound**: upload MP3, M4A, WAV or OGG, use the sound from a video (MP4, MOV, WebM) or record your voice. Pick the part on the waveform (up to 9.9 s, or up to 3 min in long mode), with optional fade in/out and volume boost. Exported as mono 44.1 kHz MP3 at 128 kbps.
 3. **Done**: preview the sticker playing, save each file, and send it:
    - **Option A · computer:** the Sticker Sonoro extension sends it from WhatsApp Web with the sound attached (see below).
@@ -74,7 +76,8 @@ and open http://localhost:5178 (the extension also works on `localhost:5178`). R
 index.html              page
 css/styles.css          styles (light and dark mode)
 js/app.js               main flow, save/share, send through the extension
-js/image-editor.js      image crop, shape, outline and text
+js/image-editor.js      image crop, shape, outline and text (still or animated)
+js/media-frames.js      frames from GIFs (ImageDecoder) and videos (<video> seeking)
 js/audio-editor.js      audio load (audio or video), recording, waveform and trim
 js/audio-export.js      clip render and MP3/WAV encoding
 js/wa-format.js         native WhatsApp format (animated WebP + EXIF, Ogg Opus)

@@ -179,7 +179,7 @@
   }
 
   // ---------- enviar el sticker ----------
-  async function sendSticker(chat, webp, stickerAudio) {
+  async function sendSticker(chat, webp, stickerAudio, side) {
     const Opaque = fn('WAWebMediaOpaqueData');
     const MediaPrep = fn('WAWebMediaPrep');
     const mediaBlob = await Opaque.createFromData(webp, 'image/webp');
@@ -188,8 +188,8 @@
       mediaBlob,
       mimetype: 'image/webp',
       size: webp.size,
-      fullWidth: 512,
-      fullHeight: 512,
+      fullWidth: side,
+      fullHeight: side,
       isAnimated: true,
       emojis: ['🔊'],
     }));
@@ -242,7 +242,8 @@
     progress('Uploading the encrypted audio…');
     const stickerAudio = await uploadAudio(ogg, Math.max(1, Math.round(payload.seconds || 1)), chat);
     progress('Sending the sticker with sound…');
-    const msg = await sendSticker(chat, webp, stickerAudio);
+    const side = Math.min(512, Math.max(96, Math.round(payload.side || 512)));
+    const msg = await sendSticker(chat, webp, stickerAudio, side);
     await waitSent(msg);
     let forwardOpened = false;
     if (payload.openForward !== false) {

@@ -34,8 +34,8 @@ export function whatsappFormatSupported() {
   }
 }
 
-// canvas: el sticker de 512×512 ya dibujado. clip: AudioBuffer mono a 48 kHz.
-export async function makeWhatsAppSticker(canvas, clip, { emojis = ['🔊'] } = {}) {
+// editor: ImageEditor (still or animated). clip: mono AudioBuffer at 48 kHz.
+export async function makeWhatsAppSticker(editor, clip, { emojis = ['🔊'] } = {}) {
   let bitrate = bitrateFor(clip.duration);
   let ogg = await encodeOggOpus(clip, bitrate);
   // VBR can overshoot a little: re-encode lower until it fits.
@@ -52,9 +52,11 @@ export async function makeWhatsAppSticker(canvas, clip, { emojis = ['🔊'] } = 
     'sound-sha256': await sha256b64(ogg),
   };
   const durationMs = Math.max(200, Math.round(clip.duration * 1000));
-  const webp = await buildStickerWebp(canvas, durationMs, meta);
+  const { blob: webp, side } = await buildStickerWebp(editor, durationMs, meta);
   return {
     webp,
+    side,
+    animated: editor.animated,
     ogg: new Blob([ogg], { type: 'audio/ogg; codecs=opus' }),
     seconds: Math.max(1, Math.round(clip.duration)),
     durationMs,
@@ -187,15 +189,55 @@ export function oggCrc(bytes) {
 
 // ---------------------------------------------------------------- WebP
 
-export async function buildStickerWebp(canvas, durationMs, meta) {
-  for (const q of [0.92, 0.8, 0.68, 0.55, 0.42]) {
-    const blob = await new Promise((r) => canvas.toBlob(r, 'image/webp', q));
-    if (!blob || blob.type !== 'image/webp') throw new Error('This browser can’t create WebP images. Use Chrome or Edge.');
-    const frame = frameChunks(new Uint8Array(await blob.arrayBuffer()));
-    const out = animatedWebp(frame, durationMs, meta);
-    if (out.length <= MAX_BYTES * 0.95) return new Blob([out], { type: 'image/webp' });
+// Animated stickers: WhatsApp's own animated stickers stay under ~500 KB; sound-sticker
+// tools go up to ~1 MB. We aim for 500 KB and accept up to 900 KB as a last resort.
+const ANIM_TARGET = 500 * 1000;
+const ANIM_MAX = 900 * 1000;
+// [side px, fps, WebP quality], best first
+const ANIM_LADDER = [
+  [512, 12, 0.7], [512, 10, 0.55], [448, 10, 0.5], [384, 10, 0.5], [320, 10, 0.5],
+  [320, 8, 0.45], [256, 8, 0.42], [256, 6, 0.38], [224, 6, 0.35],
+];
+
+// Returns { blob, side }. staticMs: how long a still sticker "lasts" (the sound's length).
+export async function buildStickerWebp(editor, staticMs, meta) {
+  if (!editor.animated) {
+    for (const quality of [0.92, 0.8, 0.68, 0.55, 0.42]) {
+      const { frames } = await editor.encodeFrames({ side: SIDE, quality, staticMs });
+      const out = await assemble(frames, SIDE, meta);
+      if (out.length <= MAX_BYTES * 0.95) return { blob: new Blob([out], { type: 'image/webp' }), side: SIDE };
+    }
+    throw new Error('The image is too big for WhatsApp.');
   }
-  throw new Error('The image is too big for WhatsApp.');
+  let best = null;
+  for (const [side, fps, quality] of ANIM_LADDER) {
+    // Quick estimate from a few frames before encoding them all
+    const probe = await editor.encodeFrames({ side, fps, quality, sample: 5 });
+    const avg = probe.frames.reduce((s, f) => s + f.webp.size, 0) / probe.frames.length;
+    if (avg * probe.count > ANIM_TARGET * 0.92 && side > 224) continue;
+    const { frames } = await editor.encodeFrames({ side, fps, quality });
+    const out = await assemble(frames, side, meta);
+    if (!best || out.length < best.out.length) best = { out, side };
+    if (out.length <= ANIM_TARGET) break;
+  }
+  if (!best || best.out.length > ANIM_MAX) throw new Error('The animation is too heavy for WhatsApp. Use a shorter or simpler clip.');
+  return { blob: new Blob([best.out], { type: 'image/webp' }), side: best.side };
+}
+
+// Animated WebP for downloading (no sound metadata).
+export async function makeAnimatedWebp(editor) {
+  return buildStickerWebp(editor, 2000, {
+    'sticker-pack-id': 'sticker-sonoro',
+    'sticker-pack-name': 'Sticker Sonoro',
+    'sticker-pack-publisher': 'Sebotas',
+    emojis: ['🔊'],
+  });
+}
+
+async function assemble(frames, side, meta) {
+  const parsed = [];
+  for (const f of frames) parsed.push({ data: frameChunks(new Uint8Array(await f.webp.arrayBuffer())), ms: f.ms });
+  return animatedWebp(parsed, side, meta);
 }
 
 export function readWebpChunks(bytes) {
@@ -219,30 +261,28 @@ function frameChunks(bytes) {
   return concat(keep.map((c) => riffChunk(c.fourcc, c.data)));
 }
 
-// Dos cuadros iguales que, juntos, duran lo mismo que el audio.
-function animatedWebp(frameData, durationMs, meta) {
+// Animated WebP (loops forever) from frames [{ data: frame chunks, ms }].
+function animatedWebp(frames, side, meta) {
   const vp8x = new Uint8Array(10);
-  vp8x[0] = 0x02 | 0x08 | 0x10;          // animación + EXIF + transparencia
-  u24(vp8x, 4, SIDE - 1);
-  u24(vp8x, 7, SIDE - 1);
-  const anim = new Uint8Array(6);        // fondo transparente, repetir siempre (0)
-  const first = Math.round(durationMs / 2);
-  const anmf = (ms) => {
+  vp8x[0] = 0x02 | 0x08 | 0x10;          // animation + EXIF + alpha
+  u24(vp8x, 4, side - 1);
+  u24(vp8x, 7, side - 1);
+  const anim = new Uint8Array(6);        // transparent background, loop forever (0)
+  const anmf = (f) => {
     const h = new Uint8Array(16);
     u24(h, 0, 0);
     u24(h, 3, 0);
-    u24(h, 6, SIDE - 1);
-    u24(h, 9, SIDE - 1);
-    u24(h, 12, Math.max(20, ms));
-    h[15] = 0x02;                        // no mezclar con el cuadro anterior
-    return riffChunk('ANMF', concat([h, frameData]));
+    u24(h, 6, side - 1);
+    u24(h, 9, side - 1);
+    u24(h, 12, Math.max(20, Math.round(f.ms)));
+    h[15] = 0x02;                        // don't blend with the previous frame
+    return riffChunk('ANMF', concat([h, f.data]));
   };
   const body = concat([
     bytesOf('WEBP'),
     riffChunk('VP8X', vp8x),
     riffChunk('ANIM', anim),
-    anmf(first),
-    anmf(durationMs - first),
+    ...frames.map(anmf),
     riffChunk('EXIF', exifWhatsApp(meta)),
   ]);
   const out = new Uint8Array(8 + body.length);
