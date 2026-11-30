@@ -1,18 +1,27 @@
 # Sticker Sonoro 🔊
 
-A web app for making **WhatsApp stickers with sound**: pick an image, add up to 10 seconds of audio (upload it, take it from a video or record your voice) and send it to WhatsApp as one sticker that plays its sound.
+A web app for making **WhatsApp stickers with sound**: pick an image, add audio (10 s, or up to 3 min with the extension) (upload it, take it from a video or record your voice) and send it to WhatsApp as one sticker that plays its sound.
 
 **Site:** https://sebastianisazaj.github.io/sticker-sonoro/
 
 ## How it works
 
 1. **Image**: cropped to 512 × 512 px (sticker size), with free, rounded, circle or heart shape, a white sticker outline and optional text (7 fonts, adjustable size). Exported as a transparent PNG.
-2. **Sound**: upload MP3, M4A, WAV or OGG, use the sound from a video (MP4, MOV, WebM) or record your voice. Pick the part on the waveform (up to 9.9 s), with optional fade in/out and volume boost. Exported as mono 44.1 kHz MP3 at 128 kbps.
+2. **Sound**: upload MP3, M4A, WAV or OGG, use the sound from a video (MP4, MOV, WebM) or record your voice. Pick the part on the waveform (up to 9.9 s, or up to 3 min in long mode), with optional fade in/out and volume boost. Exported as mono 44.1 kHz MP3 at 128 kbps.
 3. **Done**: preview the sticker playing, save each file, and send it:
    - **Option A · computer:** the Sticker Sonoro extension sends it from WhatsApp Web with the sound attached (see below).
    - **Option B · phone:** in WhatsApp, open a chat → stickers → **Create sticker** → pick the image → **sound-wave** button → import the audio → send. This only works if your account already has the sound-wave button (WhatsApp is rolling it out gradually).
 
    Whoever receives it taps it to hear it and can save it to **Favorites**.
+
+### How long can the sound be?
+
+- **WhatsApp's own creator (option B):** up to 10 s with a photo, 5 s of a video's sound. That's a limit of the phone app's editor.
+- **Option A (extension):** a *Long audio* switch allows up to **3 minutes**. Research behind it (November 2026):
+  - WhatsApp Web's own code (`WAWebSoundStickerUtils.isCompleteStickerAudio`, `WAWebStickersGenerateStickerMessageProto`, `WAWebStickersParseStickerAudio`, build 2.3000.10565x) checks the audio's key, location, size > 0 and mimetype (`audio/ogg; codecs=opus`, `audio/mp4`, `audio/m4a`). **It doesn't check duration or a maximum size.**
+  - In [Baileys #2932](https://github.com/WhiskeySockets/Baileys/issues/2932) a developer reported that on a phone (client 2.26.46.76) 25 s and 240 s sticker audio both played, and that the limit was the file size: ~952 KB played, ~983 KB failed. Stickers received from official clients had 1–20 s of audio.
+  - So the page adjusts the Opus bitrate (48 kbps down to 16 kbps) to keep the audio under ~880 KB: 3 min ≈ 39 kbps ≈ 0.9 MB.
+  - Caveats: it's one public test, not an official spec; older WhatsApp versions show the sticker without sound; WhatsApp could add a limit later.
 
 ### Why isn't there an "Add to WhatsApp" button?
 

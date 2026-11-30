@@ -484,7 +484,7 @@ input[type="range"]::-moz-range-thumb {
   font-family: var(--display); font-weight: 600; font-size: .92rem; white-space: nowrap;
   transform: rotate(-2deg);
 }
-.dur.is-max::after { content: " · máx"; font-size: .72rem; }
+.dur.is-max::after { content: " · max"; font-size: .72rem; }
 
 .audio-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 6px; }
 .btn--play { background: var(--accent-deep); color: #fff; min-width: 148px; }
@@ -759,3 +759,11 @@ input[type="range"]::-moz-range-thumb {
 .send-mobile { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-3); font-size: .9rem; color: var(--ink-2); }
 .faq--risk { margin-top: 12px; }
 @media (prefers-color-scheme: dark) { .send-status.is-error { color: #FB923C; } .send-status.is-ok { color: var(--lime); } }
+
+/* ---------- Long audio ---------- */
+.switch--long {
+  margin: -4px 0 16px; padding: 10px 12px; border: 2px dashed var(--line); border-radius: 14px;
+  background: var(--surface-2); font-size: .92rem;
+}
+.switch--long .opt { font-weight: 500; }
+.callout--long { margin-top: 12px; }

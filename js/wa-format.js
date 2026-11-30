@@ -7,9 +7,21 @@
 
 export const OPUS_RATE = 48000;
 const SIDE = 512;
-const OPUS_BITRATE = 48000;
-const MAX_BYTES = 1000 * 1000;   // tope práctico de WhatsApp para cada archivo
+const OPUS_BITRATE = 48000;      // best quality, used for short clips
+const MIN_BITRATE = 16000;       // still clear for voice
+const MAX_BYTES = 1000 * 1000;   // practical WhatsApp cap per file (WebP)
+// Audio size budget. In public tests (Baileys issue #2932) a sticker's audio played on
+// phones at ~952 KB and failed at ~983 KB, whatever its duration (25 s and 240 s both
+// played). We aim lower so long clips still play.
+const AUDIO_TARGET = 880 * 1000;
+const AUDIO_MAX = 940 * 1000;
 const FRAME_SAMPLES = 960;       // 20 ms a 48 kHz
+
+// Highest bitrate (up to 48 kbps) that keeps the clip within the audio budget.
+export function bitrateFor(seconds) {
+  const fit = Math.floor((AUDIO_TARGET * 8) / Math.max(1, seconds) / 1000) * 1000;
+  return Math.max(MIN_BITRATE, Math.min(OPUS_BITRATE, fit));
+}
 
 export function whatsappFormatSupported() {
   if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return false;
@@ -24,12 +36,18 @@ export function whatsappFormatSupported() {
 
 // canvas: el sticker de 512×512 ya dibujado. clip: AudioBuffer mono a 48 kHz.
 export async function makeWhatsAppSticker(canvas, clip, { emojis = ['🔊'] } = {}) {
-  const ogg = await encodeOggOpus(clip);
-  if (ogg.length > MAX_BYTES) throw new Error('The audio is too big for WhatsApp.');
+  let bitrate = bitrateFor(clip.duration);
+  let ogg = await encodeOggOpus(clip, bitrate);
+  // VBR can overshoot a little: re-encode lower until it fits.
+  while (ogg.length > AUDIO_MAX && bitrate > MIN_BITRATE) {
+    bitrate = Math.max(MIN_BITRATE, Math.floor((bitrate * 0.85) / 1000) * 1000);
+    ogg = await encodeOggOpus(clip, bitrate);
+  }
+  if (ogg.length > AUDIO_MAX) throw new Error('The audio is too long for WhatsApp (over ~1 MB even at low quality). Make it shorter.');
   const meta = {
     'sticker-pack-id': 'sticker-sonoro',
     'sticker-pack-name': 'Sticker Sonoro',
-    'sticker-pack-publisher': 'Sticker Sonoro',
+    'sticker-pack-publisher': 'Sebotas',
     emojis,
     'sound-sha256': await sha256b64(ogg),
   };
@@ -40,13 +58,14 @@ export async function makeWhatsAppSticker(canvas, clip, { emojis = ['🔊'] } = 
     ogg: new Blob([ogg], { type: 'audio/ogg; codecs=opus' }),
     seconds: Math.max(1, Math.round(clip.duration)),
     durationMs,
+    bitrate,
     meta,
   };
 }
 
 // ---------------------------------------------------------------- Opus / Ogg
 
-export async function encodeOggOpus(clip) {
+export async function encodeOggOpus(clip, bitrate = OPUS_BITRATE) {
   if (clip.sampleRate !== OPUS_RATE) throw new Error('The audio must be 48 kHz.');
   const pcm = clip.getChannelData(0);
   const packets = [];
@@ -62,7 +81,7 @@ export async function encodeOggOpus(clip) {
     },
     error: (e) => { failure = e; },
   });
-  const base = { codec: 'opus', sampleRate: OPUS_RATE, numberOfChannels: 1, bitrate: OPUS_BITRATE };
+  const base = { codec: 'opus', sampleRate: OPUS_RATE, numberOfChannels: 1, bitrate };
   const preferred = { ...base, opus: { frameDuration: 20000, complexity: 10 } };
   const ok = await AudioEncoder.isConfigSupported(preferred).then((r) => r.supported).catch(() => false);
   enc.configure(ok ? preferred : base);

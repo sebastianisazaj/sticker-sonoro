@@ -1,13 +1,16 @@
-// Editor de audio: subir o grabar, ver la onda, recortar (máx. 10 s) y escuchar.
+// Audio editor: upload or record, see the waveform, trim and listen.
 
 import { applyEnvelope, renderClip } from './audio-export.js';
 
-// WhatsApp acepta hasta 10 s con foto; dejamos 9,9 s porque el MP3 agrega unos ms de relleno.
-export const MAX_LEN = 9.9;
+// WhatsApp's own sticker creator takes up to 10 s; 9.9 s leaves room for MP3 padding.
+export const SHORT_MAX = 9.9;
+// Long mode (option A, extension only). WhatsApp Web doesn't check the duration of a
+// sticker's audio; in public tests the limit on phones was the file size (~1 MB),
+// which Opus fits for ~3 min at ~39 kbps.
+export const LONG_MAX = 180;
 const MIN_LEN = 0.3;
-const FULL_VIEW_MAX = 20;       // audios hasta 20 s se ven completos
-const VIEW_LEN = 16;            // si es más largo, ventana de 16 s + franja general
-const REC_MAX = 10;             // se graba hasta 10 s y luego se recorta
+const FULL_VIEW_MAX = 20;       // audio up to 20 s is shown whole
+const VIEW_LEN = 16;            // longer audio: 16 s window + overview strip
 const MAX_AUDIO_FILE = 80 * 1024 * 1024;
 const MAX_VIDEO_FILE = 300 * 1024 * 1024;
 const VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv|3gp|avi)$/i;
@@ -15,6 +18,8 @@ const VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv|3gp|avi)$/i;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const fmt = (t) => t.toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const fmtClock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+// 8.4 s · 1:05.2
+const fmtSec = (t) => (t < 60 ? `${fmt(t)} s` : `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`);
 
 export class AudioEditor {
   constructor({ onChange = () => {}, onError = () => {}, onLoaded = () => {} } = {}) {
@@ -22,7 +27,7 @@ export class AudioEditor {
     this.el = {
       pick: $('audio-pick'), input: $('audio-input'), videoInput: $('video-input'), recBtn: $('rec-start'),
       loading: $('audio-loading'), loadingText: $('audio-loading-text'),
-      recorder: $('recorder'), recTime: $('rec-time'), recProg: $('rec-progress'), recRing: $('rec-ring'), recStop: $('rec-stop'),
+      recorder: $('recorder'), recTime: $('rec-time'), recMax: $('rec-max'), recProg: $('rec-progress'), recRing: $('rec-ring'), recStop: $('rec-stop'),
       editor: $('wave-editor'), name: $('audio-name'),
       wave: $('wave'), canvas: $('wave-canvas'), sel: $('sel'), hl: $('handle-l'), hr: $('handle-r'), playhead: $('playhead'),
       ovWrap: $('overview-wrap'), overview: $('overview'), ovCanvas: $('overview-canvas'), ovSel: $('ov-sel'),
@@ -41,10 +46,29 @@ export class AudioEditor {
     this.normalize = this.el.norm.checked;
     this.source = null;
     this.drawRaf = 0;
+    this.longMode = false;
     this.bind();
   }
 
   get ready() { return !!this.buffer; }
+  get maxLen() { return this.longMode ? LONG_MAX : SHORT_MAX; }
+  get recMax() { return this.longMode ? LONG_MAX : 10; }
+
+  // Turns long audio (up to 3 min) on or off and adapts the current selection.
+  setLongMode(on) {
+    this.longMode = !!on;
+    if (!this.buffer) return;
+    this.stop();
+    const dur = this.buffer.duration;
+    if (this.longMode) this.selEnd = Math.min(dur, this.selStart + LONG_MAX);
+    else if (this.selEnd - this.selStart > SHORT_MAX) this.selEnd = this.selStart + SHORT_MAX;
+    this.normCache = null;
+    this.hasOverview = !this.longMode && dur > FULL_VIEW_MAX;
+    this.el.ovWrap.hidden = !this.hasOverview;
+    this.centerView();
+    this.layout();
+    this.onChange();
+  }
 
   audioCtx() {
     if (!this.ctx) {
@@ -125,11 +149,11 @@ export class AudioEditor {
     this.buffer = buf;
     this.envelope = buildEnvelope(buf);
     const dur = buf.duration;
-    this.hasOverview = dur > FULL_VIEW_MAX;
+    this.hasOverview = !this.longMode && dur > FULL_VIEW_MAX;
     this.normCache = null;
 
     let s = 0;
-    let e = Math.min(dur, MAX_LEN);
+    let e = Math.min(dur, this.maxLen);
     if (fromRecording) [s, e] = this.autoTrim();
     this.selStart = s;
     this.selEnd = e;
@@ -154,7 +178,7 @@ export class AudioEditor {
     let s = Math.max(0, (a * bucket) / sr - 0.08);
     let e = Math.min(this.buffer.duration, ((b + 1) * bucket) / sr + 0.15);
     if (e - s < MIN_LEN || a >= env.length) { s = 0; e = this.buffer.duration; }
-    if (e - s > MAX_LEN) e = s + MAX_LEN;
+    if (e - s > this.maxLen) e = s + this.maxLen;
     return [s, e];
   }
 
@@ -210,6 +234,8 @@ export class AudioEditor {
 
     this.showPanel('rec');
     this.rec = rec;
+    const recMax = this.recMax;
+    this.el.recMax.textContent = fmtSec(recMax);
     const t0 = performance.now();
 
     rec.onstop = async () => {
@@ -239,9 +265,9 @@ export class AudioEditor {
       for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
       const lvl = Math.min(1, Math.sqrt(sum / data.length) * 5);
       this.el.recRing.style.setProperty('--lvl', (1 + lvl * 0.9).toFixed(3));
-      this.el.recTime.textContent = fmt(Math.min(t, REC_MAX));
-      this.el.recProg.style.width = `${Math.min(100, (t / REC_MAX) * 100)}%`;
-      if (t >= REC_MAX) { this.stopRecording(); return; }
+      this.el.recTime.textContent = fmtSec(Math.min(t, recMax)).replace(/ s$/, '');
+      this.el.recProg.style.width = `${Math.min(100, (t / recMax) * 100)}%`;
+      if (t >= recMax) { this.stopRecording(); return; }
       this.recRaf = requestAnimationFrame(tick);
     };
     tick();
@@ -291,10 +317,10 @@ export class AudioEditor {
       this.el.ovSel.style.width = `${((this.selEnd - this.selStart) / d) * 100}%`;
     }
     const len = this.selEnd - this.selStart;
-    this.el.tStart.textContent = `${fmt(this.selStart)} s`;
-    this.el.tEnd.textContent = `${fmt(this.selEnd)} s`;
-    this.el.tDur.textContent = `${fmt(len)} s`;
-    this.el.tDur.classList.toggle('is-max', len >= MAX_LEN - 0.05);
+    this.el.tStart.textContent = fmtSec(this.selStart);
+    this.el.tEnd.textContent = fmtSec(this.selEnd);
+    this.el.tDur.textContent = fmtSec(len);
+    this.el.tDur.classList.toggle('is-max', len >= this.maxLen - 0.05);
     this.el.hl.setAttribute('aria-valuenow', this.selStart.toFixed(1));
     this.el.hl.setAttribute('aria-valuetext', `${fmt(this.selStart)} seconds`);
     this.el.hr.setAttribute('aria-valuenow', this.selEnd.toFixed(1));
@@ -404,10 +430,10 @@ export class AudioEditor {
       const [v0, v1] = this.view;
       if (mode === 'l') {
         const s = clamp(t, v0, e0 - MIN_LEN);
-        this.setSel(s, Math.min(e0, s + MAX_LEN));
+        this.setSel(s, Math.min(e0, s + this.maxLen));
       } else if (mode === 'r') {
         const en = clamp(t, s0 + MIN_LEN, v1);
-        this.setSel(Math.max(s0, en - MAX_LEN), en);
+        this.setSel(Math.max(s0, en - this.maxLen), en);
       } else {
         const len = e0 - s0;
         const s = clamp(s0 + (t - t0), v0, v1 - len);
@@ -461,10 +487,10 @@ export class AudioEditor {
       e.preventDefault();
       const dur = this.buffer.duration;
       if (which === 'l') {
-        const s = clamp(this.selStart + d, Math.max(0, this.selEnd - MAX_LEN), this.selEnd - MIN_LEN);
+        const s = clamp(this.selStart + d, Math.max(0, this.selEnd - this.maxLen), this.selEnd - MIN_LEN);
         this.setSel(s, this.selEnd);
       } else {
-        const en = clamp(this.selEnd + d, this.selStart + MIN_LEN, Math.min(dur, this.selStart + MAX_LEN));
+        const en = clamp(this.selEnd + d, this.selStart + MIN_LEN, Math.min(dur, this.selStart + this.maxLen));
         this.setSel(this.selStart, en);
       }
       if (this.selStart < this.view[0] || this.selEnd > this.view[1]) { this.centerView(); this.update(); }

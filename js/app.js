@@ -88,6 +88,14 @@ const audio = new AudioEditor({
   onLoaded: () => warmUpEncoder(),
 });
 
+// Long audio (up to 3 min) only makes sense with option A, which needs a computer.
+const longToggle = $('long-toggle');
+$('long-wrap').hidden = isMobile;
+longToggle.addEventListener('change', () => {
+  audio.setLongMode(longToggle.checked);
+  $('rec-hint').textContent = longToggle.checked ? 'Up to 3 minutes' : 'Up to 10 seconds';
+});
+
 // ---------- Estado general ----------
 function changed() {
   if (state.result) state.stale = true;
@@ -176,6 +184,10 @@ function showResult() {
 
   const files = [toFile(r.png, r.pngName), toFile(r.aud, r.audName)];
   $('share-both').hidden = !(isMobile && navigator.canShare?.({ files }));
+  $('long-note').hidden = r.dur <= 10.05;
+  $('long-secs').textContent = r.dur < 60
+    ? `${r.dur.toLocaleString('en', { maximumFractionDigits: 1 })} s`
+    : `${Math.floor(r.dur / 60)} min ${Math.round(r.dur % 60)} s`;
 
   const card = $('step-done');
   const wasHidden = card.hidden;

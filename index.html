@@ -85,7 +85,7 @@
           <span class="sound-badge"><svg class="ic"><use href="#i-volume"/></svg></span>
           <span class="mnote n1">♪</span><span class="mnote n2">♫</span><span class="mnote n3">♪</span>
         </button>
-        <p class="lead">Prepare the image and the sound here (up to 10&nbsp;s), then send them to WhatsApp as one sticker.</p>
+        <p class="lead">Prepare the image and the sound here, then send them to WhatsApp as one sticker.</p>
       </div>
 
       <ol class="stepper" id="stepper">
@@ -185,9 +185,15 @@
           <span class="num num--lime">2</span>
           <div>
             <h2 id="t-aud">Add the sound</h2>
-            <p>Upload audio, use the sound from a video or record your voice. WhatsApp allows up to 10 seconds.</p>
+            <p>Upload audio, use the sound from a video or record your voice. Up to 10 s for WhatsApp’s own sticker creator, or up to 3 min with option A.</p>
           </div>
         </div>
+
+        <label class="switch switch--long" id="long-wrap">
+          <input type="checkbox" id="long-toggle">
+          <span class="track" aria-hidden="true"></span>
+          <span>Long audio, up to 3 min <span class="opt">· option A only, experimental</span></span>
+        </label>
 
         <div class="pick" id="audio-pick">
           <label class="tile tile--accent-deep">
@@ -199,7 +205,7 @@
           <button type="button" class="tile tile--accent" id="rec-start">
             <span class="tile-ic"><svg class="ic"><use href="#i-mic"/></svg></span>
             <strong>Record my voice</strong>
-            <span>Up to 10 seconds</span>
+            <span id="rec-hint">Up to 10 seconds</span>
           </button>
           <label class="tile tile--wide">
             <input type="file" accept="video/*,.mp4,.mov,.webm,.mkv,.3gp" id="video-input" class="sr-only">
@@ -218,7 +224,7 @@
             <span class="orb-ring" id="rec-ring"></span>
             <span class="orb-core"><svg class="ic"><use href="#i-mic"/></svg></span>
           </div>
-          <p class="rec-time"><span id="rec-time">0.0</span> <small>/ 10 s</small></p>
+          <p class="rec-time"><span id="rec-time">0.0</span> <small>/ <span id="rec-max">10.0 s</span></small></p>
           <div class="rec-bar"><span id="rec-progress"></span></div>
           <button type="button" class="btn btn--dark" id="rec-stop"><svg class="ic"><use href="#i-stop"/></svg>Stop</button>
         </div>
@@ -316,6 +322,10 @@
         </div>
         <button type="button" class="btn btn--accent-deep btn--block" id="share-both" hidden><svg class="ic"><use href="#i-share"/></svg>Share both files</button>
         <p class="note" id="platform-hint"></p>
+        <div class="callout callout--long" id="long-note" hidden>
+          <svg class="ic"><use href="#i-alert"/></svg>
+          <p><b>This sound is <span id="long-secs">0 s</span> long.</b> Only option A can send it with the full sound. WhatsApp’s own sticker creator (option B) only takes 10 s. Long sound stickers are experimental: they played in public tests, but older WhatsApp versions may show the sticker without sound.</p>
+        </div>
 
         <!-- Option A: send with sound from WhatsApp Web -->
         <section class="send-wa" id="send-wa" aria-labelledby="t-send">
