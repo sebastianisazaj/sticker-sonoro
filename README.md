@@ -56,6 +56,8 @@ If Chrome says *"Manifest file is missing or unreadable"*, you selected a folder
 
 To rebuild the ZIP after changing the extension: `python tools/build-extension-zip.py`.
 
+**Before every commit** run `python tools/stamp-assets.py`. It adds `?v=<content hash>` to the CSS, the JS modules (through an import map) and the ZIP link, so browsers never mix a new page with old cached JavaScript (GitHub Pages caches files for 10 minutes).
+
 ## Privacy
 
 Everything runs in the browser: the image and audio are never uploaded to a server of ours. The only things loaded from the internet are the fonts (Google Fonts) and the MP3 encoder ([lamejs](https://github.com/zhuker/lamejs), LGPL), loaded from jsDelivr only when needed. If it doesn't load, the audio is saved as WAV.
