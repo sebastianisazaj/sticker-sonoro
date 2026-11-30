@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- Fuente de assets/og.png (vista previa al compartir el enlace). Se captura a 1200×630 con Edge/Chrome headless. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@700&family=Unbounded:wght@800&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative; font-family: 'DM Sans', sans-serif; color: #17132B;
+    background: #FFF4E4 radial-gradient(#EED7B5 2.4px, transparent 2.8px) 0 0 / 30px 30px;
+  }
+  .brand { position: absolute; left: 72px; top: 60px; display: flex; align-items: center; gap: 16px; font: 800 34px 'Unbounded', sans-serif; letter-spacing: -.01em; }
+  .brand img { width: 64px; height: 64px; transform: rotate(-8deg); }
+  h1 { position: absolute; left: 72px; top: 190px; margin: 0; font: 800 56px/1.1 'Unbounded', sans-serif; letter-spacing: -.04em; }
+  .tag { display: inline-block; margin-top: 14px; padding: 4px 22px 10px; background: #FF4F9A; border: 5px solid #17132B; border-radius: 22px; box-shadow: 8px 8px 0 #17132B; transform: rotate(-2.5deg); }
+  .sub { position: absolute; left: 76px; bottom: 58px; font-size: 30px; color: #4E4866; }
+  .face { position: absolute; right: 50px; top: 160px; width: 260px; transform: rotate(8deg); filter: drop-shadow(10px 12px 0 #17132B); }
+  .badge { position: absolute; right: 254px; top: 360px; width: 86px; height: 86px; border-radius: 50%; background: #fff; border: 5px solid #17132B; box-shadow: 6px 6px 0 #17132B; display: grid; place-items: center; }
+  .badge svg { width: 46px; height: 46px; fill: none; stroke: #17132B; stroke-width: 2.4; stroke-linecap: round; }
+  .ring { position: absolute; border: 6px solid #FF4F9A; border-radius: 50%; opacity: .55; }
+  .star { position: absolute; right: -30px; top: -30px; width: 170px; fill: #FFCC33; stroke: #17132B; stroke-width: 4; stroke-linejoin: round; }
+  .squiggle { position: absolute; right: 120px; bottom: 30px; width: 200px; fill: none; stroke: #7A5CFF; stroke-width: 10; stroke-linecap: round; }
+  .notes { position: absolute; right: 40px; top: 300px; font: 800 64px 'Unbounded', sans-serif; color: #7A5CFF; transform: rotate(12deg); }
+</style>
+</head>
+<body>
+  <svg class="star" viewBox="0 0 100 100"><path d="M50 5 61 37h34L68 57l10 33-28-20-28 20 10-33L5 37h34Z"/></svg>
+  <div class="brand"><img src="../assets/favicon.svg" alt="">Sticker Sonoro</div>
+  <h1>Tu foto + tu voz =<br><span class="tag">un sticker que suena</span></h1>
+  <p class="sub">Imagen + audio de hasta 10 s, listos para WhatsApp.</p>
+  <svg class="face" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="57" fill="#fff" stroke="#17132B" stroke-width="3"/>
+    <circle cx="60" cy="60" r="47" fill="#FFCC33" stroke="#17132B" stroke-width="3"/>
+    <ellipse cx="45" cy="52" rx="5" ry="7.5" fill="#17132B"/>
+    <ellipse cx="75" cy="52" rx="5" ry="7.5" fill="#17132B"/>
+    <circle cx="35" cy="68" r="6.5" fill="#FF4F9A" opacity=".6"/>
+    <circle cx="85" cy="68" r="6.5" fill="#FF4F9A" opacity=".6"/>
+    <path d="M45 69q15 26 30 0Z" fill="#17132B"/>
+    <path d="M52 79q8 7 16 0-8-5-16 0Z" fill="#FF4F9A"/>
+  </svg>
+  <span class="ring" style="right:218px;top:324px;width:158px;height:158px"></span>
+  <span class="ring" style="right:186px;top:292px;width:222px;height:222px;opacity:.3"></span>
+  <span class="badge"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z" fill="#17132B"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></span>
+  <span class="notes">♪</span>
+  <svg class="squiggle" viewBox="0 0 120 30"><path d="M4 15q13-13 26 0t26 0 26 0 26 0"/></svg>
+</body>
+</html>
