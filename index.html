@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Sticker Sonoro · stickers con audio</title>
-  <meta name="description" content="Prepara una imagen y un audio de hasta 10 segundos para crear tu sticker con sonido en WhatsApp. Todo pasa en tu celular: no se sube nada.">
+  <title>Sticker Sonoro · stickers with sound</title>
+  <meta name="description" content="Turn a photo and up to 10 seconds of audio into a WhatsApp sticker with sound. Everything runs on your device: nothing is uploaded.">
   <meta name="theme-color" content="#EDF1EB" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0A110D" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Sticker Sonoro 🔊">
-  <meta property="og:description" content="Tu foto + tu voz = un sticker que suena. Listo en 3 pasos.">
+  <meta property="og:description" content="Your photo + your voice = a sticker that talks. Ready in 3 steps.">
   <meta property="og:image" content="https://sebastianisazaj.github.io/sticker-sonoro/assets/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -23,7 +23,7 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <!-- Íconos -->
+  <!-- Icons -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
@@ -51,7 +51,7 @@
     <symbol id="s-heart" viewBox="0 0 16 16"><path d="M8 13.6S2 10 2 6.1A3.1 3.1 0 0 1 8 4.6a3.1 3.1 0 0 1 6 1.5C14 10 8 13.6 8 13.6Z"/></symbol>
   </svg>
 
-  <!-- Decoración de fondo -->
+  <!-- Background decoration -->
   <div class="deco" aria-hidden="true">
     <svg class="deco-star" viewBox="0 0 100 100"><path d="M50 5 61 37h34L68 57l10 33-28-20-28 20 10-33L5 37h34Z"/></svg>
     <span class="deco-blob"></span>
@@ -67,13 +67,13 @@
           <img class="brand-logo" src="assets/favicon.svg" alt="" width="40" height="40">
           <span>Sticker Sonoro</span>
         </a>
-        <span class="privacy-pill"><svg class="ic"><use href="#i-shield"/></svg>Nada se sube</span>
+        <span class="privacy-pill"><svg class="ic"><use href="#i-shield"/></svg>Nothing is uploaded</span>
       </div>
 
       <div class="hero">
-        <h1>Tu foto + tu voz =<br><span class="tag">un sticker que suena</span></h1>
-        <button class="demo" id="demo" type="button" aria-label="Sticker de ejemplo: tócalo para oírlo">
-          <span class="demo-bubble">¡tócame!</span>
+        <h1>Your photo + your voice =<br><span class="tag">a sticker that talks</span></h1>
+        <button class="demo" id="demo" type="button" aria-label="Sample sticker: tap to hear it">
+          <span class="demo-bubble">tap me!</span>
           <svg class="demo-face" viewBox="0 0 120 120" aria-hidden="true">
             <circle cx="60" cy="60" r="57" fill="#fff" stroke="#0B1510" stroke-width="3"/>
             <circle cx="60" cy="60" r="47" fill="#FFC93C" stroke="#0B1510" stroke-width="3"/>
@@ -85,39 +85,39 @@
           <span class="sound-badge"><svg class="ic"><use href="#i-volume"/></svg></span>
           <span class="mnote n1">♪</span><span class="mnote n2">♫</span><span class="mnote n3">♪</span>
         </button>
-        <p class="lead">Prepara aquí la imagen y el audio (hasta 10&nbsp;s). Después los juntas en WhatsApp con un par de toques.</p>
+        <p class="lead">Prepare the image and the sound here (up to 10&nbsp;s), then send them to WhatsApp as one sticker.</p>
       </div>
 
       <ol class="stepper" id="stepper">
-        <li class="is-active" data-step="1"><a href="#paso-imagen"><span class="n"><b>1</b><svg class="ic"><use href="#i-check"/></svg></span>Imagen</a></li>
-        <li data-step="2"><a href="#paso-audio"><span class="n"><b>2</b><svg class="ic"><use href="#i-check"/></svg></span>Audio</a></li>
-        <li data-step="3"><a href="#paso-listo"><span class="n"><b>3</b><svg class="ic"><use href="#i-check"/></svg></span>¡Listo!</a></li>
+        <li class="is-active" data-step="1"><a href="#step-image"><span class="n"><b>1</b><svg class="ic"><use href="#i-check"/></svg></span>Image</a></li>
+        <li data-step="2"><a href="#step-audio"><span class="n"><b>2</b><svg class="ic"><use href="#i-check"/></svg></span>Audio</a></li>
+        <li data-step="3"><a href="#step-done"><span class="n"><b>3</b><svg class="ic"><use href="#i-check"/></svg></span>Done!</a></li>
       </ol>
     </header>
 
     <main>
-      <!-- PASO 1 · IMAGEN -->
-      <section class="card" id="paso-imagen" aria-labelledby="t-img">
+      <!-- STEP 1 · IMAGE -->
+      <section class="card" id="step-image" aria-labelledby="t-img">
         <div class="card-head">
           <span class="num num--accent">1</span>
           <div>
-            <h2 id="t-img">Elige tu imagen</h2>
-            <p>Recórtala, dale forma y ponle borde de sticker.</p>
+            <h2 id="t-img">Pick your image</h2>
+            <p>Crop it, shape it and give it a sticker outline.</p>
           </div>
         </div>
 
         <label class="dropzone" id="img-drop">
           <input type="file" accept="image/*" id="img-input" class="sr-only">
           <span class="dz-icon"><svg class="ic"><use href="#i-image"/></svg></span>
-          <strong>Toca para elegir una foto</strong>
-          <span class="muted">o arrástrala aquí · JPG, PNG o WebP</span>
-          <span class="dz-tip">Tip: un PNG sin fondo queda con el borde perfecto</span>
+          <strong>Tap to choose a photo</strong>
+          <span class="muted">or drop it here · JPG, PNG or WebP</span>
+          <span class="dz-tip">Tip: a PNG with no background gets a perfect outline</span>
         </label>
 
         <div class="editor" id="img-editor" hidden>
           <div class="stage" id="stage">
-            <canvas id="img-canvas" width="512" height="512" tabindex="0" aria-label="Vista previa del sticker. Arrastra para mover, usa las flechas para moverla y + o − para el zoom."></canvas>
-            <span class="stage-hint">Arrastra para mover · pellizca para zoom</span>
+            <canvas id="img-canvas" width="512" height="512" tabindex="0" aria-label="Sticker preview. Drag to move, use the arrow keys to move it and + or − to zoom."></canvas>
+            <span class="stage-hint">Drag to move · pinch to zoom</span>
           </div>
 
           <div class="controls">
@@ -127,65 +127,65 @@
             </div>
 
             <div class="field">
-              <span class="label" id="lbl-shape">Forma</span>
+              <span class="label" id="lbl-shape">Shape</span>
               <div class="chips" id="shape-chips" role="radiogroup" aria-labelledby="lbl-shape">
-                <button type="button" class="chip" role="radio" aria-checked="true" data-shape="none"><svg class="ic ic--shape"><use href="#s-free"/></svg>Libre</button>
-                <button type="button" class="chip" role="radio" aria-checked="false" data-shape="rounded"><svg class="ic ic--shape"><use href="#s-rounded"/></svg>Redondeada</button>
-                <button type="button" class="chip" role="radio" aria-checked="false" data-shape="circle"><svg class="ic ic--shape"><use href="#s-circle"/></svg>Círculo</button>
-                <button type="button" class="chip" role="radio" aria-checked="false" data-shape="heart"><svg class="ic ic--shape"><use href="#s-heart"/></svg>Corazón</button>
+                <button type="button" class="chip" role="radio" aria-checked="true" data-shape="none"><svg class="ic ic--shape"><use href="#s-free"/></svg>Free</button>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-shape="rounded"><svg class="ic ic--shape"><use href="#s-rounded"/></svg>Rounded</button>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-shape="circle"><svg class="ic ic--shape"><use href="#s-circle"/></svg>Circle</button>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-shape="heart"><svg class="ic ic--shape"><use href="#s-heart"/></svg>Heart</button>
               </div>
             </div>
 
             <label class="switch">
               <input type="checkbox" id="border-toggle" checked>
               <span class="track" aria-hidden="true"></span>
-              Borde blanco de sticker
+              White sticker outline
             </label>
 
             <div class="field">
-              <label class="label" for="caption">Texto <span class="opt">(opcional)</span></label>
+              <label class="label" for="caption">Text <span class="opt">(optional)</span></label>
               <div class="input-row">
-                <input type="text" class="text-input" id="caption" maxlength="32" placeholder="¡JAJAJA!" autocomplete="off" enterkeyhint="done">
-                <div class="chips" id="caption-pos" role="radiogroup" aria-label="Posición del texto">
-                  <button type="button" class="chip" role="radio" aria-checked="false" data-pos="top">Arriba</button>
-                  <button type="button" class="chip" role="radio" aria-checked="true" data-pos="bottom">Abajo</button>
+                <input type="text" class="text-input" id="caption" maxlength="32" placeholder="LOL!" autocomplete="off" enterkeyhint="done">
+                <div class="chips" id="caption-pos" role="radiogroup" aria-label="Text position">
+                  <button type="button" class="chip" role="radio" aria-checked="false" data-pos="top">Top</button>
+                  <button type="button" class="chip" role="radio" aria-checked="true" data-pos="bottom">Bottom</button>
                 </div>
               </div>
             </div>
 
             <div class="field">
-              <span class="label" id="lbl-font">Fuente</span>
+              <span class="label" id="lbl-font">Font</span>
               <div class="chips chips--fonts" id="font-chips" role="radiogroup" aria-labelledby="lbl-font">
-                <button type="button" class="chip" role="radio" aria-checked="true" data-font="unbounded" style="font-family:'Unbounded';font-weight:800">Bloque</button>
-                <button type="button" class="chip" role="radio" aria-checked="false" data-font="anton" style="font-family:'Anton';font-weight:400">Impacto</button>
-                <button type="button" class="chip" role="radio" aria-checked="false" data-font="bebas" style="font-family:'Bebas Neue';font-weight:400;font-size:1.02rem">Alta</button>
-                <button type="button" class="chip" role="radio" aria-checked="false" data-font="archivo" style="font-family:'Archivo Black';font-weight:400">Pesada</button>
-                <button type="button" class="chip" role="radio" aria-checked="false" data-font="oswald" style="font-family:'Oswald';font-weight:700">Condensada</button>
-                <button type="button" class="chip" role="radio" aria-checked="false" data-font="bangers" style="font-family:'Bangers';font-weight:400;letter-spacing:.04em">Cómic</button>
-                <button type="button" class="chip" role="radio" aria-checked="false" data-font="marker" style="font-family:'Permanent Marker';font-weight:400">Marcador</button>
+                <button type="button" class="chip" role="radio" aria-checked="true" data-font="unbounded" style="font-family:'Unbounded';font-weight:800">Block</button>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-font="anton" style="font-family:'Anton';font-weight:400">Impact</button>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-font="bebas" style="font-family:'Bebas Neue';font-weight:400;font-size:1.02rem">Tall</button>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-font="archivo" style="font-family:'Archivo Black';font-weight:400">Heavy</button>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-font="oswald" style="font-family:'Oswald';font-weight:700">Condensed</button>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-font="bangers" style="font-family:'Bangers';font-weight:400;letter-spacing:.04em">Comic</button>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-font="marker" style="font-family:'Permanent Marker';font-weight:400">Marker</button>
               </div>
             </div>
 
             <div class="field">
-              <label class="label" for="caption-size">Tamaño del texto <output class="opt" id="caption-size-out" for="caption-size">64</output></label>
+              <label class="label" for="caption-size">Text size <output class="opt" id="caption-size-out" for="caption-size">64</output></label>
               <input type="range" id="caption-size" min="24" max="120" step="1" value="64">
             </div>
 
             <div class="row-actions">
-              <button type="button" class="btn btn--ghost btn--sm" id="img-reset"><svg class="ic"><use href="#i-target"/></svg>Centrar</button>
-              <button type="button" class="btn btn--ghost btn--sm" id="img-change"><svg class="ic"><use href="#i-refresh"/></svg>Cambiar foto</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="img-reset"><svg class="ic"><use href="#i-target"/></svg>Center</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="img-change"><svg class="ic"><use href="#i-refresh"/></svg>Change photo</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- PASO 2 · AUDIO -->
-      <section class="card" id="paso-audio" aria-labelledby="t-aud">
+      <!-- STEP 2 · AUDIO -->
+      <section class="card" id="step-audio" aria-labelledby="t-aud">
         <div class="card-head">
           <span class="num num--lime">2</span>
           <div>
-            <h2 id="t-aud">Ponle sonido</h2>
-            <p>Sube un audio, usa el sonido de un video o graba tu voz. WhatsApp permite hasta 10 segundos.</p>
+            <h2 id="t-aud">Add the sound</h2>
+            <p>Upload audio, use the sound from a video or record your voice. WhatsApp allows up to 10 seconds.</p>
           </div>
         </div>
 
@@ -193,34 +193,34 @@
           <label class="tile tile--accent-deep">
             <input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" id="audio-input" class="sr-only">
             <span class="tile-ic"><svg class="ic"><use href="#i-upload"/></svg></span>
-            <strong>Subir audio</strong>
+            <strong>Upload audio</strong>
             <span>MP3, M4A, WAV, OGG</span>
           </label>
           <button type="button" class="tile tile--accent" id="rec-start">
             <span class="tile-ic"><svg class="ic"><use href="#i-mic"/></svg></span>
-            <strong>Grabar mi voz</strong>
-            <span>Hasta 10 segundos</span>
+            <strong>Record my voice</strong>
+            <span>Up to 10 seconds</span>
           </button>
           <label class="tile tile--wide">
             <input type="file" accept="video/*,.mp4,.mov,.webm,.mkv,.3gp" id="video-input" class="sr-only">
             <span class="tile-ic"><svg class="ic"><use href="#i-video"/></svg></span>
             <span class="tile-txt">
-              <strong>Usar el audio de un video</strong>
-              <span>MP4, MOV o WebM · se toma solo el sonido</span>
+              <strong>Use the sound from a video</strong>
+              <span>MP4, MOV or WebM · only the sound is used</span>
             </span>
           </label>
         </div>
-        <p class="loading" id="audio-loading" hidden><span class="spinner"></span><span id="audio-loading-text">Leyendo el audio…</span></p>
+        <p class="loading" id="audio-loading" hidden><span class="spinner"></span><span id="audio-loading-text">Reading the audio…</span></p>
 
         <div class="recorder" id="recorder" hidden>
-          <p class="rec-label"><span class="rec-dot"></span>Grabando</p>
+          <p class="rec-label"><span class="rec-dot"></span>Recording</p>
           <div class="orb">
             <span class="orb-ring" id="rec-ring"></span>
             <span class="orb-core"><svg class="ic"><use href="#i-mic"/></svg></span>
           </div>
-          <p class="rec-time"><span id="rec-time">0,0</span> <small>/ 10 s</small></p>
+          <p class="rec-time"><span id="rec-time">0.0</span> <small>/ 10 s</small></p>
           <div class="rec-bar"><span id="rec-progress"></span></div>
-          <button type="button" class="btn btn--dark" id="rec-stop"><svg class="ic"><use href="#i-stop"/></svg>Detener</button>
+          <button type="button" class="btn btn--dark" id="rec-stop"><svg class="ic"><use href="#i-stop"/></svg>Stop</button>
         </div>
 
         <div class="wave-editor" id="wave-editor" hidden>
@@ -229,15 +229,15 @@
           <div class="wave" id="wave">
             <canvas id="wave-canvas"></canvas>
             <div class="sel" id="sel">
-              <span class="handle handle--l" id="handle-l" role="slider" tabindex="0" aria-label="Inicio del recorte"></span>
-              <span class="handle handle--r" id="handle-r" role="slider" tabindex="0" aria-label="Fin del recorte"></span>
+              <span class="handle handle--l" id="handle-l" role="slider" tabindex="0" aria-label="Trim start"></span>
+              <span class="handle handle--r" id="handle-r" role="slider" tabindex="0" aria-label="Trim end"></span>
             </div>
             <span class="playhead" id="playhead" hidden></span>
           </div>
-          <p class="wave-hint">Arrastra las barras amarillas para recortar, o mueve el recuadro.</p>
+          <p class="wave-hint">Drag the yellow handles to trim, or slide the whole box.</p>
 
           <div class="overview-wrap" id="overview-wrap" hidden>
-            <p class="ov-label">Todo el audio · desliza para elegir otra parte</p>
+            <p class="ov-label">Whole audio · slide to pick another part</p>
             <div class="overview" id="overview">
               <canvas id="overview-canvas"></canvas>
               <span class="ov-sel" id="ov-sel"></span>
@@ -245,129 +245,129 @@
           </div>
 
           <div class="readout">
-            <span>Inicio <b id="t-start">0,0 s</b></span>
-            <span class="dur" id="t-dur">0,0 s</span>
-            <span>Fin <b id="t-end">0,0 s</b></span>
+            <span>Start <b id="t-start">0.0 s</b></span>
+            <span class="dur" id="t-dur">0.0 s</span>
+            <span>End <b id="t-end">0.0 s</b></span>
           </div>
 
           <div class="audio-actions">
-            <button type="button" class="btn btn--play" id="audio-play"><svg class="ic"><use href="#i-play"/></svg><span>Escuchar</span></button>
+            <button type="button" class="btn btn--play" id="audio-play"><svg class="ic"><use href="#i-play"/></svg><span>Listen</span></button>
             <div class="toggles">
               <label class="switch">
                 <input type="checkbox" id="fade-toggle" checked>
                 <span class="track" aria-hidden="true"></span>
-                Suavizar inicio y final
+                Fade in and out
               </label>
               <label class="switch">
                 <input type="checkbox" id="norm-toggle">
                 <span class="track" aria-hidden="true"></span>
-                Subir volumen
+                Boost volume
               </label>
             </div>
           </div>
 
           <div class="row-actions">
-            <button type="button" class="btn btn--ghost btn--sm" id="audio-change"><svg class="ic"><use href="#i-refresh"/></svg>Cambiar audio</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="audio-change"><svg class="ic"><use href="#i-refresh"/></svg>Change audio</button>
           </div>
         </div>
       </section>
 
-      <!-- BOTÓN CREAR -->
+      <!-- CREATE BUTTON -->
       <div class="cta" id="cta">
         <button type="button" class="btn btn--cta" id="make" disabled>
-          <svg class="ic"><use href="#i-sparkles"/></svg><span id="make-label">Crear mi sticker</span>
+          <svg class="ic"><use href="#i-sparkles"/></svg><span id="make-label">Create my sticker</span>
         </button>
-        <p class="cta-hint" id="make-hint">Falta la imagen y el audio</p>
+        <p class="cta-hint" id="make-hint">Add an image and a sound</p>
       </div>
 
-      <!-- PASO 3 · RESULTADO -->
-      <section class="card card--result" id="paso-listo" aria-labelledby="t-res" hidden>
+      <!-- STEP 3 · RESULT -->
+      <section class="card card--result" id="step-done" aria-labelledby="t-res" hidden>
         <div class="card-head">
           <span class="num num--gold">3</span>
           <div>
-            <h2 id="t-res">¡Tu sticker está listo!</h2>
-            <p>Tócalo para escucharlo. Así lo oirá quien lo reciba.</p>
+            <h2 id="t-res">Your sticker is ready!</h2>
+            <p>Tap it to hear it, just like the person who gets it.</p>
           </div>
         </div>
 
-        <p class="stale-banner"><svg class="ic"><use href="#i-refresh"/></svg>Hiciste cambios. Toca «Actualizar sticker» arriba.</p>
+        <p class="stale-banner"><svg class="ic"><use href="#i-refresh"/></svg>You made changes. Tap “Update sticker” above.</p>
 
         <div class="chat">
-          <p class="bubble">¿Y eso qué es? 👀</p>
-          <button type="button" class="sticker-btn" id="sticker-play" aria-label="Reproducir el sticker">
-            <img id="sticker-img" alt="Tu sticker" width="512" height="512">
+          <p class="bubble">Wait, what is that? 👀</p>
+          <button type="button" class="sticker-btn" id="sticker-play" aria-label="Play the sticker">
+            <img id="sticker-img" alt="Your sticker" width="512" height="512">
             <span class="ripple"></span><span class="ripple"></span><span class="ripple"></span>
             <span class="sound-badge"><svg class="ic"><use href="#i-volume"/></svg></span>
           </button>
-          <span class="tap-hint">toca para oír ↑</span>
+          <span class="tap-hint">tap to hear ↑</span>
         </div>
 
         <div class="files">
           <div class="file">
             <span class="file-ic file-ic--img"><img id="file-thumb" alt=""></span>
-            <span class="file-info"><b>Imagen</b><span id="png-meta">PNG</span></span>
-            <button type="button" class="btn btn--dark btn--sm" id="save-png"><svg class="ic"><use href="#i-download"/></svg>Guardar</button>
+            <span class="file-info"><b>Image</b><span id="png-meta">PNG</span></span>
+            <button type="button" class="btn btn--dark btn--sm" id="save-png"><svg class="ic"><use href="#i-download"/></svg>Save</button>
           </div>
           <div class="file">
             <span class="file-ic file-ic--aud"><svg class="ic"><use href="#i-waves"/></svg></span>
             <span class="file-info"><b>Audio</b><span id="aud-meta">MP3</span></span>
-            <button type="button" class="btn btn--dark btn--sm" id="save-aud"><svg class="ic"><use href="#i-download"/></svg>Guardar</button>
+            <button type="button" class="btn btn--dark btn--sm" id="save-aud"><svg class="ic"><use href="#i-download"/></svg>Save</button>
           </div>
         </div>
-        <button type="button" class="btn btn--accent-deep btn--block" id="share-both" hidden><svg class="ic"><use href="#i-share"/></svg>Compartir los dos archivos</button>
+        <button type="button" class="btn btn--accent-deep btn--block" id="share-both" hidden><svg class="ic"><use href="#i-share"/></svg>Share both files</button>
         <p class="note" id="platform-hint"></p>
 
-        <!-- Opción A: enviar con sonido desde WhatsApp Web -->
+        <!-- Option A: send with sound from WhatsApp Web -->
         <section class="send-wa" id="send-wa" aria-labelledby="t-send">
-          <span class="opt-tag">Opción A · computador</span>
-          <h3 class="guide-title" id="t-send">Envíalo ya con sonido desde WhatsApp Web</h3>
-          <p class="send-lead">Funciona aunque tu cuenta todavía no tenga el botón de ondas. El sticker llega a tu chat contigo mismo y se abre <b>Reenviar</b> para mandarlo a quien quieras. En el celular, tócalo y elige <b>Añadir a Favoritos</b>.</p>
+          <span class="opt-tag">Option A · computer</span>
+          <h3 class="guide-title" id="t-send">Send it with sound from WhatsApp Web</h3>
+          <p class="send-lead">Works even if your account doesn’t have the sound-wave button yet. The sticker lands in your chat with yourself and <b>Forward</b> opens so you can send it to anyone. On your phone, tap it and choose <b>Add to Favorites</b>.</p>
 
           <div id="send-ready" hidden>
-            <button type="button" class="btn btn--send btn--block" id="send-ext"><svg class="ic"><use href="#i-send"/></svg><span id="send-label">Enviar con WhatsApp Web</span></button>
+            <button type="button" class="btn btn--send btn--block" id="send-ext"><svg class="ic"><use href="#i-send"/></svg><span id="send-label">Send with WhatsApp Web</span></button>
             <p class="send-status" id="send-status" role="status" aria-live="polite"></p>
           </div>
 
           <div class="install" id="send-install" hidden>
-            <p class="install-title">Instala la extensión (1 minuto, solo la primera vez)</p>
+            <p class="install-title">Install the extension (1 minute, first time only)</p>
             <ol class="install-steps">
-              <li><a class="btn btn--dark btn--sm" href="descargas/sticker-sonoro-extension.zip" download><svg class="ic"><use href="#i-download"/></svg>Descargar la extensión</a> y descomprime el ZIP.</li>
-              <li>En Chrome o Edge abre <code>chrome://extensions</code> (o <code>edge://extensions</code>) y activa <b>Modo de desarrollador</b>.</li>
-              <li>Toca <b>Cargar descomprimida</b> y elige la carpeta que descomprimiste.</li>
-              <li>Recarga esta página: aquí aparecerá el botón <b>Enviar con WhatsApp Web</b>.</li>
+              <li><a class="btn btn--dark btn--sm" href="downloads/sticker-sonoro-extension.zip" download><svg class="ic"><use href="#i-download"/></svg>Download the extension</a> and unzip it (right-click → <b>Extract All</b>).</li>
+              <li>In Chrome or Edge, open <code>chrome://extensions</code> (or <code>edge://extensions</code>) and turn on <b>Developer mode</b>.</li>
+              <li>Click <b>Load unpacked</b> and select the <b>sticker-sonoro-extension</b> folder, the one that contains <code>manifest.json</code>.</li>
+              <li>Reload this page: the <b>Send with WhatsApp Web</b> button will show up here.</li>
             </ol>
           </div>
 
-          <p class="send-mobile" id="send-mobile" hidden>Esta opción funciona desde un computador con Chrome o Edge. Desde el celular usa la opción B.</p>
+          <p class="send-mobile" id="send-mobile" hidden>This option works on a computer with Chrome or Edge. On your phone, use option B.</p>
 
           <details class="faq faq--risk">
-            <summary>¿Es seguro?</summary>
-            <p>La extensión es nuestra y su código está en el repositorio. Solo actúa en esta página y en web.whatsapp.com, y no envía tus datos a ningún servidor propio. Pero no es oficial: usa funciones internas de WhatsApp Web y activa en tu pestaña los stickers con sonido que WhatsApp aún no te ha habilitado. WhatsApp podría restringir cuentas que usan extensiones no oficiales, y una actualización de WhatsApp Web puede romperla.</p>
+            <summary>Is it safe?</summary>
+            <p>The extension is ours and its code is in the repository. It only runs on this page and on web.whatsapp.com, and it doesn’t send your data to any server of ours. But it’s unofficial: it uses WhatsApp Web’s internal functions and turns on, in your tab only, the sound stickers WhatsApp hasn’t enabled for you yet. WhatsApp could restrict accounts that use unofficial extensions, and a WhatsApp Web update can break it.</p>
           </details>
         </section>
 
-        <span class="opt-tag opt-tag--b">Opción B · celular</span>
-        <h3 class="guide-title guide-title--b">Júntalos en WhatsApp desde el celular</h3>
+        <span class="opt-tag opt-tag--b">Option B · phone</span>
+        <h3 class="guide-title guide-title--b">Put them together in WhatsApp on your phone</h3>
         <ol class="guide">
           <li>
             <span class="g-n">1</span>
-            <p class="g-text">Abre un chat, toca el ícono de <b>stickers</b> y elige <b>Crear sticker</b>.</p>
+            <p class="g-text">Open a chat, tap the <b>stickers</b> icon and choose <b>Create sticker</b>.</p>
             <span class="g-art mock-bar" aria-hidden="true">
-              <span class="mb-pop">+ Crear sticker</span>
+              <span class="mb-pop">+ Create sticker</span>
               <span class="mb-smile"><svg class="ic"><use href="#i-smile"/></svg></span>
-              <span class="mb-input">Mensaje</span>
+              <span class="mb-input">Message</span>
             </span>
           </li>
           <li>
             <span class="g-n">2</span>
-            <p class="g-text">Escoge la <b>imagen</b> que acabas de guardar.</p>
+            <p class="g-text">Pick the <b>image</b> you just saved.</p>
             <span class="g-art mock-gallery" aria-hidden="true">
               <span></span><span></span><span class="pick-me"><img id="guide-thumb" alt=""><i><svg class="ic"><use href="#i-check"/></svg></i></span><span></span>
             </span>
           </li>
           <li>
             <span class="g-n">3</span>
-            <p class="g-text">Toca el botón de <b>ondas de sonido</b>, importa el <b>audio</b> y envíalo.</p>
+            <p class="g-text">Tap the <b>sound-wave</b> button, import the <b>audio</b> and send it.</p>
             <span class="g-art mock-wave" aria-hidden="true">
               <span class="mw-btn"><svg class="ic"><use href="#i-waves"/></svg></span>
               <span class="mw-send"><svg class="ic"><use href="#i-send"/></svg></span>
@@ -375,36 +375,36 @@
           </li>
           <li class="g-bonus">
             <span class="g-n g-n--star"><svg class="ic"><use href="#i-star"/></svg></span>
-            <p class="g-text">Quien lo recibe lo toca para oírlo y puede guardarlo en <b>Favoritos</b> o reenviarlo.</p>
+            <p class="g-text">Whoever gets it taps it to hear it, and can save it to <b>Favorites</b> or forward it.</p>
           </li>
         </ol>
 
         <div class="callout">
           <svg class="ic"><use href="#i-alert"/></svg>
-          <p><b>¿No ves el botón de ondas de sonido al crear el sticker?</b> Tu cuenta de WhatsApp todavía no tiene la función: la están activando por etapas. Sin ese botón el celular no puede unir imagen y audio, y si los envías por separado llegan como una imagen y un audio, no como un sticker que suena.</p>
+          <p><b>Don’t see the sound-wave button when creating the sticker?</b> Your WhatsApp account doesn’t have the feature yet: it’s rolling out gradually. Without that button the phone can’t join image and sound, and if you send them separately they arrive as an image and an audio file, not as a sticker that talks. Use option A instead.</p>
         </div>
 
         <details class="faq">
-          <summary>¿Por qué no hay un botón «Añadir a WhatsApp»?</summary>
-          <p>Un sticker con sonido no es un solo archivo: son una imagen y un audio enlazados dentro de un tipo de mensaje especial de WhatsApp. Cuando una página o app comparte archivos, WhatsApp los recibe como una imagen y un audio sueltos. WhatsApp dice que abrirá esta función a terceros más adelante; cuando lo haga, agregamos el botón aquí.</p>
+          <summary>Why isn’t there an “Add to WhatsApp” button?</summary>
+          <p>A sticker with sound isn’t a single file: it’s an image and an audio clip linked inside a special WhatsApp message type. When a page or app shares files, WhatsApp receives them as a separate image and audio. WhatsApp says it will open this to third parties later; when it does, we’ll add the button here.</p>
         </details>
         <details class="faq">
-          <summary>No me aparece la opción de sonido</summary>
-          <p>WhatsApp la está activando por etapas desde finales de noviembre de 2026. Actualiza la app; si aún no te aparece, igual puedes recibir, escuchar y guardar stickers con sonido.</p>
+          <summary>I don’t see the sound option</summary>
+          <p>WhatsApp has been rolling it out gradually since late November 2026. Update the app; if it still doesn’t show up, you can still receive, play and save stickers with sound, or use option A.</p>
         </details>
         <details class="faq">
-          <summary>¿Mis archivos se suben a algún lado?</summary>
-          <p>No. Todo se procesa en tu navegador. Nada sale de tu dispositivo hasta que tú lo compartas.</p>
+          <summary>Are my files uploaded anywhere?</summary>
+          <p>No. Everything is processed in your browser. Nothing leaves your device until you share it.</p>
         </details>
 
-        <button type="button" class="btn btn--ghost btn--block" id="start-over"><svg class="ic"><use href="#i-refresh"/></svg>Hacer otro sticker</button>
+        <button type="button" class="btn btn--ghost btn--block" id="start-over"><svg class="ic"><use href="#i-refresh"/></svg>Make another sticker</button>
       </section>
     </main>
 
     <footer class="footer">
-      <a class="btn btn--mint" id="share-page" href="https://wa.me/" target="_blank" rel="noopener"><svg class="ic"><use href="#i-chat"/></svg>Pasar esta página por WhatsApp</a>
-      <p><svg class="ic"><use href="#i-shield"/></svg> Todo se procesa en tu dispositivo. Tus fotos y audios no se suben a ningún servidor.</p>
-      <p class="tiny">Proyecto independiente, sin relación con WhatsApp ni Meta.</p>
+      <a class="btn btn--mint" id="share-page" href="https://wa.me/" target="_blank" rel="noopener"><svg class="ic"><use href="#i-chat"/></svg>Share this page on WhatsApp</a>
+      <p><svg class="ic"><use href="#i-shield"/></svg> Everything runs on your device. Your photos and audio are never uploaded to any server.</p>
+      <p class="tiny">Independent project, not affiliated with WhatsApp or Meta.</p>
     </footer>
   </div>
 

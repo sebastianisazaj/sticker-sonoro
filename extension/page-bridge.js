@@ -19,7 +19,7 @@
     if (d.kind === 'send') {
       chrome.runtime
         .sendMessage({ kind: 'send', id: d.id, payload: d.payload })
-        .then((res) => reply({ kind: 'result', id: d.id, ...(res || { ok: false, error: 'Sin respuesta de la extensión.' }) }))
+        .then((res) => reply({ kind: 'result', id: d.id, ...(res || { ok: false, error: 'No response from the extension.' }) }))
         .catch((err) => reply({ kind: 'result', id: d.id, ok: false, error: String((err && err.message) || err) }));
     }
   });

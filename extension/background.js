@@ -29,11 +29,11 @@ async function handleSend(msg, pageTabId) {
     await chrome.tabs.update(tab.id, { active: true });
     await chrome.windows.update(tab.windowId, { focused: true });
   } else {
-    progress('Abriendo WhatsApp Web…');
+    progress('Opening WhatsApp Web…');
     tab = await chrome.tabs.create({ url: WA_URL, active: true });
   }
 
-  progress('Esperando a que WhatsApp Web cargue…');
+  progress('Waiting for WhatsApp Web to load…');
   const t0 = Date.now();
   let status = {};
   let warnedLogin = false;
@@ -46,7 +46,7 @@ async function handleSend(msg, pageTabId) {
     if (status.ready) break;
     if (status.loggedOut && !warnedLogin) {
       warnedLogin = true;
-      progress('Inicia sesión en WhatsApp Web escaneando el código QR con tu celular…');
+      progress('Log in to WhatsApp Web by scanning the QR code with your phone…');
     }
     await new Promise((r) => setTimeout(r, 1000));
   }
@@ -54,12 +54,12 @@ async function handleSend(msg, pageTabId) {
     return {
       ok: false,
       error: status.loggedOut
-        ? 'No se inició sesión en WhatsApp Web. Escanea el código QR y vuelve a intentarlo.'
-        : 'WhatsApp Web no terminó de cargar. Recarga la pestaña de WhatsApp y vuelve a intentarlo.',
+        ? 'You’re not logged in to WhatsApp Web. Scan the QR code and try again.'
+        : 'WhatsApp Web didn’t finish loading. Reload the WhatsApp tab and try again.',
     };
   }
 
-  progress('Enviando el sticker…');
+  progress('Sending the sticker…');
   const res = await chrome.tabs.sendMessage(tab.id, { kind: 'send', id: msg.id, pageTabId, payload: msg.payload });
-  return res || { ok: false, error: 'WhatsApp Web no respondió.' };
+  return res || { ok: false, error: 'WhatsApp Web didn’t respond.' };
 }

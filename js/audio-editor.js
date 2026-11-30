@@ -13,7 +13,7 @@ const MAX_VIDEO_FILE = 300 * 1024 * 1024;
 const VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv|3gp|avi)$/i;
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const fmt = (t) => t.toLocaleString('es', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmt = (t) => t.toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const fmtClock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export class AudioEditor {
@@ -28,7 +28,7 @@ export class AudioEditor {
       ovWrap: $('overview-wrap'), overview: $('overview'), ovCanvas: $('overview-canvas'), ovSel: $('ov-sel'),
       tStart: $('t-start'), tEnd: $('t-end'), tDur: $('t-dur'),
       play: $('audio-play'), fade: $('fade-toggle'), norm: $('norm-toggle'), change: $('audio-change'),
-      card: $('paso-audio'),
+      card: $('step-audio'),
     };
     this.onChange = onChange;
     this.onError = onError;
@@ -91,17 +91,17 @@ export class AudioEditor {
     const isVideo = (file.type || '').startsWith('video/') || VIDEO_EXT.test(file.name || '');
     const max = isVideo ? MAX_VIDEO_FILE : MAX_AUDIO_FILE;
     if (file.size > max) {
-      this.onError(`Ese archivo es muy pesado. Usa uno de menos de ${Math.round(max / 1024 / 1024)} MB.`);
+      this.onError(`That file is too big. Use one under ${Math.round(max / 1024 / 1024)} MB.`);
       return;
     }
     this.stop();
-    this.el.loadingText.textContent = isVideo ? 'Sacando el audio del video…' : 'Leyendo el audio…';
+    this.el.loadingText.textContent = isVideo ? 'Pulling the sound out of the video…' : 'Reading the audio…';
     this.el.loading.hidden = false;
     try {
       const name = file.name || (isVideo ? 'video' : 'audio');
-      await this.decode(await file.arrayBuffer(), isVideo ? `Audio de ${name}` : name, false, isVideo);
+      await this.decode(await file.arrayBuffer(), isVideo ? `Sound from ${name}` : name, false, isVideo);
     } catch (err) {
-      this.onError(err.message || 'No pude leer ese audio.');
+      this.onError(err.message || 'Couldn’t read that audio.');
     } finally {
       this.el.loading.hidden = true;
     }
@@ -117,10 +117,10 @@ export class AudioEditor {
       });
     } catch {
       throw new Error(isVideo
-        ? 'No pude sacar el audio de ese video: puede que no tenga sonido o que el formato no sea compatible. Prueba con un MP4.'
-        : 'No pude leer ese audio. Prueba con MP3, M4A o WAV.');
+        ? 'Couldn’t get the sound from that video: it may have no audio or an unsupported format. Try an MP4.'
+        : 'Couldn’t read that audio. Try MP3, M4A or WAV.');
     }
-    if (!buf || buf.duration < 0.2) throw new Error(isVideo ? 'Ese video no tiene sonido.' : 'Ese audio está vacío o es demasiado corto.');
+    if (!buf || buf.duration < 0.2) throw new Error(isVideo ? 'That video has no sound.' : 'That audio is empty or too short.');
 
     this.buffer = buf;
     this.envelope = buildEnvelope(buf);
@@ -173,7 +173,7 @@ export class AudioEditor {
   // ---------- grabación ----------
   async startRecording() {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      this.onError('Este navegador no permite grabar. Sube un audio.');
+      this.onError('This browser can’t record. Upload an audio file instead.');
       return;
     }
     this.stop();
@@ -183,8 +183,8 @@ export class AudioEditor {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     } catch (err) {
       this.onError(err && err.name === 'NotAllowedError'
-        ? 'Necesito permiso para usar el micrófono.'
-        : 'No encontré un micrófono disponible.');
+        ? 'I need permission to use the microphone.'
+        : 'No microphone found.');
       return;
     }
     // Safari/iOS decodifican mejor su propio MP4; Chrome y Firefox, WebM/Ogg.
@@ -222,7 +222,7 @@ export class AudioEditor {
       this.el.loading.hidden = false;
       this.showPanel('none');
       try {
-        await this.decode(await blob.arrayBuffer(), 'Mi grabación', true);
+        await this.decode(await blob.arrayBuffer(), 'My recording', true);
       } catch (err) {
         this.onError(err.message);
         this.showPanel('pick');
@@ -296,9 +296,9 @@ export class AudioEditor {
     this.el.tDur.textContent = `${fmt(len)} s`;
     this.el.tDur.classList.toggle('is-max', len >= MAX_LEN - 0.05);
     this.el.hl.setAttribute('aria-valuenow', this.selStart.toFixed(1));
-    this.el.hl.setAttribute('aria-valuetext', `${fmt(this.selStart)} segundos`);
+    this.el.hl.setAttribute('aria-valuetext', `${fmt(this.selStart)} seconds`);
     this.el.hr.setAttribute('aria-valuenow', this.selEnd.toFixed(1));
-    this.el.hr.setAttribute('aria-valuetext', `${fmt(this.selEnd)} segundos`);
+    this.el.hr.setAttribute('aria-valuetext', `${fmt(this.selEnd)} seconds`);
     cancelAnimationFrame(this.drawRaf);
     this.drawRaf = requestAnimationFrame(() => this.drawMain());
   }
@@ -509,7 +509,7 @@ export class AudioEditor {
     this.playT0 = t0;
     this.el.play.classList.add('is-playing');
     this.el.play.querySelector('use').setAttribute('href', '#i-stop');
-    this.el.play.querySelector('span').textContent = 'Detener';
+    this.el.play.querySelector('span').textContent = 'Stop';
     this.el.playhead.hidden = false;
     const tick = () => {
       if (!this.source) return;
@@ -537,7 +537,7 @@ export class AudioEditor {
     this.el.playhead.hidden = true;
     this.el.play.classList.remove('is-playing');
     this.el.play.querySelector('use').setAttribute('href', '#i-play');
-    this.el.play.querySelector('span').textContent = 'Escuchar';
+    this.el.play.querySelector('span').textContent = 'Listen';
   }
 
   renderClip(rate) {

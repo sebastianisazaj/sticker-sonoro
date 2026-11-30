@@ -25,7 +25,7 @@ export function whatsappFormatSupported() {
 // canvas: el sticker de 512×512 ya dibujado. clip: AudioBuffer mono a 48 kHz.
 export async function makeWhatsAppSticker(canvas, clip, { emojis = ['🔊'] } = {}) {
   const ogg = await encodeOggOpus(clip);
-  if (ogg.length > MAX_BYTES) throw new Error('El audio quedó muy pesado para WhatsApp.');
+  if (ogg.length > MAX_BYTES) throw new Error('The audio is too big for WhatsApp.');
   const meta = {
     'sticker-pack-id': 'sticker-sonoro',
     'sticker-pack-name': 'Sticker Sonoro',
@@ -47,7 +47,7 @@ export async function makeWhatsAppSticker(canvas, clip, { emojis = ['🔊'] } = 
 // ---------------------------------------------------------------- Opus / Ogg
 
 export async function encodeOggOpus(clip) {
-  if (clip.sampleRate !== OPUS_RATE) throw new Error('El audio debe estar a 48 kHz.');
+  if (clip.sampleRate !== OPUS_RATE) throw new Error('The audio must be 48 kHz.');
   const pcm = clip.getChannelData(0);
   const packets = [];
   let description = null;
@@ -84,7 +84,7 @@ export async function encodeOggOpus(clip) {
   await enc.flush();
   enc.close();
   if (failure) throw failure;
-  if (!packets.length) throw new Error('No se pudo codificar el audio en Opus.');
+  if (!packets.length) throw new Error('Couldn’t encode the audio as Opus.');
 
   let preSkip = 312;
   if (description && description.length >= 12 && ascii(description, 0, 8) === 'OpusHead') {
@@ -131,7 +131,7 @@ function oggPage(headerType, granule, serial, seq, packets) {
     while (n >= 255) { lacing.push(255); n -= 255; }
     lacing.push(n);
   }
-  if (lacing.length > 255) throw new Error('Página Ogg demasiado grande.');
+  if (lacing.length > 255) throw new Error('Ogg page too large.');
   const bodyLen = packets.reduce((s, p) => s + p.length, 0);
   const page = new Uint8Array(27 + lacing.length + bodyLen);
   const dv = new DataView(page.buffer);
@@ -171,16 +171,16 @@ export function oggCrc(bytes) {
 export async function buildStickerWebp(canvas, durationMs, meta) {
   for (const q of [0.92, 0.8, 0.68, 0.55, 0.42]) {
     const blob = await new Promise((r) => canvas.toBlob(r, 'image/webp', q));
-    if (!blob || blob.type !== 'image/webp') throw new Error('Este navegador no puede crear imágenes WebP. Usa Chrome o Edge.');
+    if (!blob || blob.type !== 'image/webp') throw new Error('This browser can’t create WebP images. Use Chrome or Edge.');
     const frame = frameChunks(new Uint8Array(await blob.arrayBuffer()));
     const out = animatedWebp(frame, durationMs, meta);
     if (out.length <= MAX_BYTES * 0.95) return new Blob([out], { type: 'image/webp' });
   }
-  throw new Error('La imagen quedó muy pesada para WhatsApp.');
+  throw new Error('The image is too big for WhatsApp.');
 }
 
 export function readWebpChunks(bytes) {
-  if (ascii(bytes, 0, 4) !== 'RIFF' || ascii(bytes, 8, 4) !== 'WEBP') throw new Error('WebP inválido');
+  if (ascii(bytes, 0, 4) !== 'RIFF' || ascii(bytes, 8, 4) !== 'WEBP') throw new Error('Invalid WebP');
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const chunks = [];
   let off = 12;
@@ -196,7 +196,7 @@ export function readWebpChunks(bytes) {
 // Se queda con los datos de imagen (ALPH + VP8, o VP8L) para meterlos en un cuadro.
 function frameChunks(bytes) {
   const keep = readWebpChunks(bytes).filter((c) => c.fourcc === 'ALPH' || c.fourcc === 'VP8 ' || c.fourcc === 'VP8L');
-  if (!keep.some((c) => c.fourcc === 'VP8 ' || c.fourcc === 'VP8L')) throw new Error('WebP sin imagen');
+  if (!keep.some((c) => c.fourcc === 'VP8 ' || c.fourcc === 'VP8L')) throw new Error('WebP without image data');
   return concat(keep.map((c) => riffChunk(c.fourcc, c.data)));
 }
 

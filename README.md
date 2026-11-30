@@ -1,69 +1,82 @@
 # Sticker Sonoro 🔊
 
-Página web para preparar **stickers con audio** para WhatsApp: subes una imagen, subes (o grabas) un audio, y la página te entrega los dos archivos listos para juntarlos en WhatsApp en un par de toques.
+A web app for making **WhatsApp stickers with sound**: pick an image, add up to 10 seconds of audio (upload it, take it from a video or record your voice) and send it to WhatsApp as one sticker that plays its sound.
 
-**Sitio:** https://sebastianisazaj.github.io/sticker-sonoro/
+**Site:** https://sebastianisazaj.github.io/sticker-sonoro/
 
-## Cómo funciona
+## How it works
 
-1. **Imagen**: se recorta a 512 × 512 px (el tamaño de un sticker), con forma libre, redondeada, círculo o corazón, borde blanco tipo sticker y texto opcional con 7 fuentes y tamaño ajustable. Se exporta en PNG con fondo transparente.
-2. **Audio**: subes un MP3, M4A, WAV u OGG, usas el sonido de un video (MP4, MOV, WebM) o grabas tu voz. Eliges el tramo en la onda (máximo 9,9 s), con suavizado de entrada/salida y subida de volumen opcionales. Se exporta en MP3 mono 44,1 kHz a 128 kbps.
-3. **Listo**: vista previa del sticker sonando, botones para guardar cada archivo y la guía para crearlo en WhatsApp:
-   abrir un chat → stickers → **Crear sticker** → elegir la imagen → botón de **ondas de sonido** → importar el audio → enviar.
-   Quien lo recibe lo toca para oírlo y lo puede guardar en **Favoritos**.
+1. **Image**: cropped to 512 × 512 px (sticker size), with free, rounded, circle or heart shape, a white sticker outline and optional text (7 fonts, adjustable size). Exported as a transparent PNG.
+2. **Sound**: upload MP3, M4A, WAV or OGG, use the sound from a video (MP4, MOV, WebM) or record your voice. Pick the part on the waveform (up to 9.9 s), with optional fade in/out and volume boost. Exported as mono 44.1 kHz MP3 at 128 kbps.
+3. **Done**: preview the sticker playing, save each file, and send it:
+   - **Option A · computer:** the Sticker Sonoro extension sends it from WhatsApp Web with the sound attached (see below).
+   - **Option B · phone:** in WhatsApp, open a chat → stickers → **Create sticker** → pick the image → **sound-wave** button → import the audio → send. This only works if your account already has the sound-wave button (WhatsApp is rolling it out gradually).
 
-### ¿Por qué no hay botón «Añadir a WhatsApp»?
+   Whoever receives it taps it to hear it and can save it to **Favorites**.
 
-Un sticker con sonido no es un solo archivo. Según la ingeniería inversa publicada en GitHub, son dos archivos subidos por separado (un WebP y un audio Ogg Opus) enlazados dentro de un mensaje especial de WhatsApp (`audioStickerMessage`). Cuando una página o app comparte archivos con el menú de compartir, WhatsApp los recibe como una imagen y un audio sueltos. WhatsApp dice en [WhatsApp/stickers#1163](https://github.com/WhatsApp/stickers/issues/1163) que el audio para paquetes de terceros está en su hoja de ruta pero aún no está disponible.
+### Why isn't there an "Add to WhatsApp" button?
 
-Por eso, desde el celular, el último paso se hace dentro de la app, y solo funciona si la cuenta ya tiene el botón de ondas de sonido (WhatsApp lo está activando por etapas).
+A sticker with sound isn't a single file. Based on reverse engineering published on GitHub, it is two separately uploaded files (a WebP and an Ogg Opus audio clip) linked inside a special WhatsApp message (`audioStickerMessage`). When a page or app shares files through the share sheet, WhatsApp receives them as a separate image and audio. WhatsApp says in [WhatsApp/stickers#1163](https://github.com/WhatsApp/stickers/issues/1163) that audio for third-party sticker packs is on its roadmap but not available yet.
 
-## Extensión para WhatsApp Web (enviar con sonido desde el computador)
+## WhatsApp Web extension (send with sound from a computer)
 
-La carpeta [`extension/`](extension) es una extensión de Chrome/Edge (Manifest V3) que envía el sticker **con su audio enlazado**, aunque la cuenta no tenga el botón de ondas:
+The [`extension/`](extension) folder is a Chrome/Edge extension (Manifest V3) that sends the sticker **with its audio linked**, even if your account doesn't have the sound-wave button:
 
-1. La página genera el formato nativo ([`js/wa-format.js`](js/wa-format.js)): WebP animado de 512 × 512 con metadatos EXIF `0x5741` (incluye `sound-sha256`) y audio Ogg Opus mono a 48 kHz.
-2. [`page-bridge.js`](extension/page-bridge.js) pasa los archivos al service worker, que abre o enfoca la pestaña de WhatsApp Web.
-3. [`wa-sender.js`](extension/wa-sender.js), dentro de WhatsApp Web y con tu sesión, sube el audio cifrado, envía el sticker con `stickerAudio` a tu chat contigo mismo y abre **Reenviar**. En el celular, lo tocas y eliges **Añadir a Favoritos**.
+1. The page builds the native format ([`js/wa-format.js`](js/wa-format.js)): an animated 512 × 512 WebP with EXIF metadata tag `0x5741` (including `sound-sha256`) and a mono 48 kHz Ogg Opus audio clip.
+2. [`page-bridge.js`](extension/page-bridge.js) hands the files to the service worker, which opens or focuses the WhatsApp Web tab.
+3. [`wa-sender.js`](extension/wa-sender.js), running inside WhatsApp Web with your session, uploads the encrypted audio, sends the sticker with `stickerAudio` to your chat with yourself and opens **Forward**. On your phone, tap it and choose **Add to Favorites**.
 
-**Instalación:** descarga [`descargas/sticker-sonoro-extension.zip`](descargas/sticker-sonoro-extension.zip), descomprímelo, abre `chrome://extensions` (o `edge://extensions`), activa **Modo de desarrollador** y toca **Cargar descomprimida**.
+### Install (step by step)
 
-**Avisos:**
-- No es oficial. Usa módulos internos de WhatsApp Web y activa solo en tu pestaña las banderas de stickers con sonido. WhatsApp podría restringir cuentas que usan extensiones no oficiales, y una actualización de WhatsApp Web puede romperla.
-- Solo actúa en esta página y en `web.whatsapp.com`. No envía datos a servidores propios.
-- La forma de enviar stickers con sonido se basa en la ingeniería inversa pública de proyectos como [raditted/whatsapp-sound-sticker](https://github.com/raditted/whatsapp-sound-sticker) y [4x4Tools-Wa-Audio-Stickers](https://github.com/Insider4444/4x4Tools-Wa-Audio-Stickers). El código de esta extensión es propio.
+1. Download [`downloads/sticker-sonoro-extension.zip`](downloads/sticker-sonoro-extension.zip).
+2. Right-click the ZIP → **Extract All** → **Extract**. You get a `sticker-sonoro-extension` folder with `manifest.json` directly inside it.
+3. In Chrome open `chrome://extensions` (in Edge, `edge://extensions`).
+4. Turn on **Developer mode** (top right in Chrome, left panel in Edge).
+5. Click **Load unpacked** and select the `sticker-sonoro-extension` folder, the one that contains `manifest.json`.
+6. Reload the Sticker Sonoro page. The **Send with WhatsApp Web** button appears in option A.
 
-Para regenerar el ZIP después de cambiar la extensión: `python tools/build-extension-zip.py`.
+If Chrome says *"Manifest file is missing or unreadable"*, you selected a folder that doesn't directly contain `manifest.json`. Open the folders until you see `manifest.json` and select that folder.
 
-## Privacidad
+### Notes
 
-Todo corre en el navegador: la imagen y el audio no se suben a ningún servidor. Lo único que se descarga de internet son las fuentes (Google Fonts) y el codificador MP3 ([lamejs](https://github.com/zhuker/lamejs), LGPL), que se carga desde jsDelivr solo cuando hace falta. Si no carga, el audio se entrega en WAV.
+- It's unofficial. It uses WhatsApp Web's internal modules and turns on the sound-sticker flags in your tab only. WhatsApp could restrict accounts that use unofficial extensions, and a WhatsApp Web update can break it.
+- It only runs on the Sticker Sonoro page and on `web.whatsapp.com`, and it doesn't send data to any server of ours.
+- The way to send stickers with sound is based on public reverse engineering by projects such as [raditted/whatsapp-sound-sticker](https://github.com/raditted/whatsapp-sound-sticker) and [4x4Tools-Wa-Audio-Stickers](https://github.com/Insider4444/4x4Tools-Wa-Audio-Stickers). This extension's code is original.
 
-## Desarrollo local
+To rebuild the ZIP after changing the extension: `python tools/build-extension-zip.py`.
 
-No hay que compilar nada. Sirve la carpeta con cualquier servidor estático:
+## Privacy
+
+Everything runs in the browser: the image and audio are never uploaded to a server of ours. The only things loaded from the internet are the fonts (Google Fonts) and the MP3 encoder ([lamejs](https://github.com/zhuker/lamejs), LGPL), loaded from jsDelivr only when needed. If it doesn't load, the audio is saved as WAV.
+
+## Local development
+
+No build step. Serve the folder with any static server:
 
 ```bash
 python -m http.server 5178
 ```
 
-y abre http://localhost:5178. Para grabar con el micrófono desde el celular se necesita HTTPS (GitHub Pages ya lo tiene).
+and open http://localhost:5178 (the extension also works on `localhost:5178`). Recording with the microphone on a phone needs HTTPS (GitHub Pages already has it).
 
-## Estructura
+## Structure
 
 ```
-index.html            página
-css/styles.css        estilos (modo claro y oscuro)
-js/app.js             flujo general, guardar/compartir
-js/image-editor.js    recorte, forma, borde y texto de la imagen
-js/audio-editor.js    carga, grabación, onda y recorte del audio
-js/audio-export.js    render del tramo y codificación MP3/WAV
-js/confetti.js        celebración al crear el sticker
-assets/               ícono, favicon y vista previa para compartir
-tools/                fuentes HTML de og.png e icon-180.png
+index.html              page
+css/styles.css          styles (light and dark mode)
+js/app.js               main flow, save/share, send through the extension
+js/image-editor.js      image crop, shape, outline and text
+js/audio-editor.js      audio load (audio or video), recording, waveform and trim
+js/audio-export.js      clip render and MP3/WAV encoding
+js/wa-format.js         native WhatsApp format (animated WebP + EXIF, Ogg Opus)
+js/confetti.js          celebration when the sticker is created
+extension/              Chrome/Edge extension for WhatsApp Web
+downloads/              ready-to-install extension ZIP
+assets/                 icon, favicon and link preview image
+tools/                  sources for og.png and icon-180.png, ZIP builder
 ```
 
-Para regenerar `assets/og.png` (vista previa al compartir el enlace), con el servidor local corriendo:
+To regenerate `assets/og.png` (link preview), with the local server running:
 
 ```bash
 msedge --headless=new --window-size=1200,630 --screenshot=assets/og.png http://127.0.0.1:5178/tools/og.html
@@ -71,4 +84,4 @@ msedge --headless=new --window-size=1200,630 --screenshot=assets/og.png http://1
 
 ---
 
-Proyecto independiente, sin relación con WhatsApp ni Meta.
+Independent project, not affiliated with WhatsApp or Meta.

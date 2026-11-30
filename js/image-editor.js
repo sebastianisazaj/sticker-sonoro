@@ -230,7 +230,7 @@ export class ImageEditor {
   toBlob() {
     this.draw();
     return new Promise((resolve, reject) => {
-      this.canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No pude exportar la imagen'))), 'image/png');
+      this.canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Couldn’t export the image'))), 'image/png');
     });
   }
 
@@ -312,7 +312,7 @@ function loadImage(file) {
     img.onload = () => resolve({ img, url });
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('No pude abrir esa imagen. Prueba con JPG o PNG.'));
+      reject(new Error('Couldn’t open that image. Try JPG or PNG.'));
     };
     img.src = url;
   });

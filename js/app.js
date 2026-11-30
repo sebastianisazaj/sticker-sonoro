@@ -34,7 +34,7 @@ const img = new ImageEditor($('img-canvas'), {
 let hintTimer = 0;
 async function loadImageFile(file) {
   if (!file) return;
-  if (file.type && !file.type.startsWith('image/')) { toast('Ese archivo no es una imagen.'); return; }
+  if (file.type && !file.type.startsWith('image/')) { toast('That file isn’t an image.'); return; }
   try {
     await img.load(file);
   } catch (err) {
@@ -101,13 +101,13 @@ function refresh() {
   const showCta = !state.result || state.stale;
   $('cta').hidden = !showCta;
   make.disabled = !(hasImg && hasAud) || make.classList.contains('is-busy');
-  $('make-label').textContent = state.result ? 'Actualizar sticker' : 'Crear mi sticker';
-  $('make-hint').textContent = !hasImg && !hasAud ? 'Falta la imagen y el audio'
-    : !hasImg ? 'Falta la imagen'
-    : !hasAud ? 'Falta el audio'
-    : state.result ? 'Hiciste cambios: actualiza tu sticker'
-    : '¡Todo listo! Crea tu sticker';
-  $('paso-listo').classList.toggle('is-stale', !!state.result && state.stale);
+  $('make-label').textContent = state.result ? 'Update sticker' : 'Create my sticker';
+  $('make-hint').textContent = !hasImg && !hasAud ? 'Add an image and a sound'
+    : !hasImg ? 'Add an image'
+    : !hasAud ? 'Add a sound'
+    : state.result ? 'You made changes: update your sticker'
+    : 'All set! Create your sticker';
+  $('step-done').classList.toggle('is-stale', !!state.result && state.stale);
 
   const done = [hasImg, hasAud, !!state.result && !state.stale];
   const active = done.findIndex((d) => !d);
@@ -138,7 +138,7 @@ async function makeSticker() {
       console.warn(err);
       aud = encodeWav(clip);
       ext = 'wav';
-      toast('Guardé el audio en WAV porque no cargó el codificador MP3.');
+      toast('Saved the audio as WAV because the MP3 encoder didn’t load.');
     }
     if (state.result) {
       URL.revokeObjectURL(state.result.pngUrl);
@@ -158,7 +158,7 @@ async function makeSticker() {
     burst();
   } catch (err) {
     console.error(err);
-    toast('Algo falló creando el sticker. Intenta de nuevo.');
+    toast('Something went wrong creating the sticker. Please try again.');
   } finally {
     btn.classList.remove('is-busy');
     refresh();
@@ -171,13 +171,13 @@ function showResult() {
   $('file-thumb').src = r.pngUrl;
   $('guide-thumb').src = r.pngUrl;
   $('png-meta').textContent = `PNG · 512 px · ${kb(r.png.size)}`;
-  $('aud-meta').textContent = `${r.ext.toUpperCase()} · ${r.dur.toLocaleString('es', { maximumFractionDigits: 1 })} s · ${kb(r.aud.size)}`;
+  $('aud-meta').textContent = `${r.ext.toUpperCase()} · ${r.dur.toLocaleString('en', { maximumFractionDigits: 1 })} s · ${kb(r.aud.size)}`;
   player.src = r.audUrl;
 
   const files = [toFile(r.png, r.pngName), toFile(r.aud, r.audName)];
   $('share-both').hidden = !(isMobile && navigator.canShare?.({ files }));
 
-  const card = $('paso-listo');
+  const card = $('step-done');
   const wasHidden = card.hidden;
   card.hidden = false;
   if (wasHidden) requestAnimationFrame(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }));
@@ -191,7 +191,7 @@ stickerBtn.addEventListener('click', () => {
   if (!player.paused) { stopSticker(); return; }
   audio.stop();
   player.currentTime = 0;
-  player.play().then(() => stickerBtn.classList.add('is-playing')).catch(() => toast('No pude reproducir el audio.'));
+  player.play().then(() => stickerBtn.classList.add('is-playing')).catch(() => toast('Couldn’t play the audio.'));
 });
 player.addEventListener('ended', () => stickerBtn.classList.remove('is-playing'));
 player.addEventListener('pause', () => stickerBtn.classList.remove('is-playing'));
@@ -208,7 +208,7 @@ $('share-both').addEventListener('click', async () => {
   try {
     await navigator.share({ files: [toFile(r.png, r.pngName), toFile(r.aud, r.audName)] });
   } catch (err) {
-    if (err.name !== 'AbortError') toast('No se pudo compartir. Usa los botones Guardar.');
+    if (err.name !== 'AbortError') toast('Couldn’t share. Use the Save buttons.');
   }
 });
 
@@ -230,14 +230,14 @@ async function saveFile(blob, name) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  toast(`Guardado: ${name}`);
+  toast(`Saved: ${name}`);
 }
 
 $('platform-hint').textContent = isIOS
-  ? 'En iPhone se abre el menú de compartir: para la imagen elige «Guardar imagen» (queda en Fotos) y para el audio «Guardar en Archivos».'
+  ? 'On iPhone the share sheet opens: for the image choose “Save Image” (it goes to Photos) and for the audio “Save to Files”.'
   : isAndroid
-    ? 'Los archivos quedan en la carpeta Descargas de tu celular.'
-    : 'Estás en un computador: abre esta página en tu celular para crear el sticker allí, o pásale los dos archivos a tu teléfono.';
+    ? 'The files are saved to your phone’s Downloads folder.'
+    : 'You’re on a computer: use option A below, or open this page on your phone, or move both files to your phone.';
 
 // ---------- Opción A: enviar con sonido por WhatsApp Web (extensión) ----------
 const sendBtn = $('send-ext');
@@ -279,17 +279,17 @@ function askExtension(payload, onProgress) {
 }
 
 sendBtn.addEventListener('click', async () => {
-  if (!img.src || !audio.ready) { toast('Primero crea el sticker.'); return; }
+  if (!img.src || !audio.ready) { toast('Create the sticker first.'); return; }
   if (!whatsappFormatSupported()) {
-    setSend('Este navegador no puede preparar el formato de WhatsApp. Usa Chrome o Edge actualizados.', 'error');
+    setSend('This browser can’t build the WhatsApp format. Use an up-to-date Chrome or Edge.', 'error');
     return;
   }
   sendBtn.disabled = true;
-  $('send-label').textContent = 'Enviando…';
+  $('send-label').textContent = 'Sending…';
   audio.stop();
   stopSticker();
   try {
-    setSend('Preparando el sticker en el formato de WhatsApp…');
+    setSend('Building the sticker in WhatsApp’s format…');
     img.draw();
     const clip = await audio.renderClip(OPUS_RATE);
     const pkg = await makeWhatsAppSticker(img.canvas, clip);
@@ -302,18 +302,18 @@ sendBtn.addEventListener('click', async () => {
     const res = await askExtension(payload, (t) => setSend(t));
     if (res.ok) {
       setSend(res.forwardOpened
-        ? '¡Listo! Quedó en tu chat contigo y se abrió «Reenviar» en WhatsApp Web.'
-        : '¡Listo! Quedó en tu chat contigo en WhatsApp Web. Desde ahí lo puedes reenviar.', 'ok');
+        ? 'Done! It’s in your chat with yourself and Forward is open in WhatsApp Web.'
+        : 'Done! It’s in your chat with yourself in WhatsApp Web. You can forward it from there.', 'ok');
       burst();
     } else {
-      setSend(res.error || 'No se pudo enviar.', 'error');
+      setSend(res.error || 'Couldn’t send it.', 'error');
     }
   } catch (err) {
     console.error(err);
-    setSend(err.message || 'No se pudo preparar el sticker.', 'error');
+    setSend(err.message || 'Couldn’t build the sticker.', 'error');
   } finally {
     sendBtn.disabled = false;
-    $('send-label').textContent = 'Enviar con WhatsApp Web';
+    $('send-label').textContent = 'Send with WhatsApp Web';
   }
 });
 
@@ -330,11 +330,11 @@ $('start-over').addEventListener('click', () => {
   state.stale = false;
   $('caption').value = '';
   img.caption = '';
-  $('paso-listo').hidden = true;
+  $('step-done').hidden = true;
   $('img-editor').hidden = true;
   $('img-drop').hidden = false;
   refresh();
-  $('paso-imagen').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('step-image').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 // ---------- Sticker de ejemplo (suena con Web Audio) ----------
@@ -373,7 +373,7 @@ function boing() {
 
 // ---------- Compartir la página ----------
 const pageUrl = location.href.split('#')[0].split('?')[0];
-$('share-page').href = `https://wa.me/?text=${encodeURIComponent(`Haz stickers que suenan con tu voz 🔊 ${pageUrl}`)}`;
+$('share-page').href = `https://wa.me/?text=${encodeURIComponent(`Make WhatsApp stickers that talk 🔊 ${pageUrl}`)}`;
 
 // ---------- Utilidades ----------
 function radioGroup(id, key, onPick) {
@@ -408,7 +408,7 @@ function toFile(blob, name) {
 }
 
 function kb(bytes) {
-  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toLocaleString('es', { maximumFractionDigits: 1 })} MB`;
+  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toLocaleString('en', { maximumFractionDigits: 1 })} MB`;
 }
 
 syncRadio('shape-chips', 'shape', 'none');

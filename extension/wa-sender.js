@@ -36,7 +36,7 @@
   const mod = (name) => refs(name)[0] || null;
   const need = (name) => {
     const m = mod(name);
-    if (!m) throw new Error(`WhatsApp Web cambió (falta ${name}). Hay que actualizar la extensión.`);
+    if (!m) throw new Error(`WhatsApp Web changed (${name} is missing). The extension needs an update.`);
     return m;
   };
   const fn = (name) => {
@@ -47,9 +47,9 @@
   async function lazy(name, timeoutMs = 15000) {
     const m = mod(name);
     if (m) return m;
-    if (typeof window.requireLazy !== 'function') throw new Error(`No se pudo cargar ${name}.`);
+    if (typeof window.requireLazy !== 'function') throw new Error(`Couldn’t load ${name}.`);
     await new Promise((resolve, reject) => {
-      const t = setTimeout(() => reject(new Error(`No se pudo cargar ${name}.`)), timeoutMs);
+      const t = setTimeout(() => reject(new Error(`Couldn’t load ${name}.`)), timeoutMs);
       window.requireLazy([name], () => { clearTimeout(t); resolve(); });
     });
     return need(name);
@@ -115,13 +115,13 @@
   // ---------- chat contigo mismo ----------
   async function selfChat() {
     const wid = me();
-    if (!wid) throw new Error('No encontré tu cuenta en WhatsApp Web.');
+    if (!wid) throw new Error('Couldn’t find your account in WhatsApp Web.');
     const CC = need('WAWebChatCollection').ChatCollection;
     const found = CC.get(wid) || CC.get(String(wid._serialized || wid));
     if (found) return found;
     const r = await need('WAWebFindChatAction').findOrCreateLatestChat(wid, 'forwardSelectedModals');
     const chat = r && (r.chat || r);
-    if (!chat) throw new Error('No pude abrir tu chat contigo mismo.');
+    if (!chat) throw new Error('Couldn’t open your chat with yourself.');
     return chat;
   }
 
@@ -173,7 +173,7 @@
     };
     const utils = mod('WAWebSoundStickerUtils');
     if (utils && typeof utils.isCompleteStickerAudio === 'function' && utils.isCompleteStickerAudio(stickerAudio) !== true) {
-      throw new Error('WhatsApp no aceptó los datos del audio subido.');
+      throw new Error('WhatsApp didn’t accept the uploaded audio data.');
     }
     return stickerAudio;
   }
@@ -196,7 +196,7 @@
     const res = await prep.sendToChat({ chat, options: { stickerAudio } });
     const OK = need('WAWebSendMsgResultAction').SendMsgResult.OK;
     if (!res || res.messageSendResult !== OK) {
-      throw new Error(`WhatsApp no pudo enviar el sticker (${res && res.messageSendResult}).`);
+      throw new Error(`WhatsApp couldn’t send the sticker (${res && res.messageSendResult}).`);
     }
     return res.msg;
   }
@@ -206,7 +206,7 @@
     const t0 = Date.now();
     while (Date.now() - t0 < timeoutMs) {
       if (msg.ack >= ACK.SENT) return true;
-      if (msg.ack < 0) throw new Error('El servidor de WhatsApp rechazó el sticker.');
+      if (msg.ack < 0) throw new Error('The WhatsApp server rejected the sticker.');
       await sleep(300);
     }
     return false;
@@ -231,17 +231,17 @@
 
   // ---------- flujo completo ----------
   async function publish(payload, progress) {
-    if (!isReady()) throw new Error('WhatsApp Web todavía no está listo. Espera a que carguen tus chats.');
+    if (!isReady()) throw new Error('WhatsApp Web isn’t ready yet. Wait for your chats to load.');
     const webp = new Blob([fromB64(payload.webp)], { type: 'image/webp' });
     const ogg = new Blob([fromB64(payload.ogg)], { type: 'audio/ogg; codecs=opus' });
-    if (webp.size > 1000000 || ogg.size > 1000000) throw new Error('El sticker o el audio pesan más de 1 MB.');
+    if (webp.size > 1000000 || ogg.size > 1000000) throw new Error('The sticker or the audio is larger than 1 MB.');
 
     enableSoundStickers();
-    progress('Buscando tu chat contigo mismo…');
+    progress('Finding your chat with yourself…');
     const chat = await selfChat();
-    progress('Subiendo el audio cifrado…');
+    progress('Uploading the encrypted audio…');
     const stickerAudio = await uploadAudio(ogg, Math.max(1, Math.round(payload.seconds || 1)), chat);
-    progress('Enviando el sticker con sonido…');
+    progress('Sending the sticker with sound…');
     const msg = await sendSticker(chat, webp, stickerAudio);
     await waitSent(msg);
     let forwardOpened = false;
@@ -251,7 +251,7 @@
         forwardOpened = true;
       } catch { /* el sticker ya quedó en tu chat; se puede reenviar a mano */ }
     }
-    const chatTitle = String(chat.formattedTitle || chat.name || 'Tú').trim();
+    const chatTitle = String(chat.formattedTitle || chat.name || 'You').trim();
     return { chatTitle, forwardOpened };
   }
 

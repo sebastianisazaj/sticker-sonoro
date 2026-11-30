@@ -41,10 +41,10 @@ function loadLame() {
       s.src = LAME_URL;
       s.async = true;
       s.crossOrigin = 'anonymous';
-      s.onload = () => (window.lamejs ? resolve(window.lamejs) : reject(new Error('lamejs no disponible')));
+      s.onload = () => (window.lamejs ? resolve(window.lamejs) : reject(new Error('lamejs unavailable')));
       s.onerror = () => {
         lamePromise = null;
-        reject(new Error('No se pudo cargar el codificador MP3'));
+        reject(new Error('Could not load the MP3 encoder'));
       };
       document.head.appendChild(s);
     });
@@ -70,7 +70,7 @@ export async function encodeMp3(audioBuffer, kbps = 128) {
   const end = enc.flush();
   if (end.length) chunks.push(new Int8Array(end));
   const blob = new Blob(chunks, { type: 'audio/mpeg' });
-  if (blob.size < 200) throw new Error('MP3 vacío');
+  if (blob.size < 200) throw new Error('Empty MP3');
   return blob;
 }
 

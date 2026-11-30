@@ -43,7 +43,7 @@
     if (msg.kind === 'send') {
       ask('send', { id: msg.id, pageTabId: msg.pageTabId, payload: msg.payload }, 150000).then((r) =>
         sendResponse(r.timeout
-          ? { ok: false, error: 'WhatsApp Web tardó demasiado en responder.' }
+          ? { ok: false, error: 'WhatsApp Web took too long to respond.' }
           : { ok: !!r.ok, error: r.error, chatTitle: r.chatTitle, forwardOpened: !!r.forwardOpened }));
       return true;
     }
