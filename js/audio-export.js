@@ -13,11 +13,11 @@ export function applyEnvelope(param, t0, len, gain, fade) {
   param.linearRampToValueAtTime(0, t0 + len);
 }
 
-// Devuelve un AudioBuffer mono a 44,1 kHz con el tramo elegido.
-export function renderClip(buffer, start, len, { fade = true, gain = 1 } = {}) {
+// Devuelve un AudioBuffer mono (44,1 kHz por defecto) con el tramo elegido.
+export function renderClip(buffer, start, len, { fade = true, gain = 1, rate = OUT_RATE } = {}) {
   const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  const frames = Math.max(1, Math.ceil(len * OUT_RATE));
-  const off = new OAC(1, frames, OUT_RATE);
+  const frames = Math.max(1, Math.ceil(len * rate));
+  const off = new OAC(1, frames, rate);
   const src = off.createBufferSource();
   src.buffer = buffer;
   const g = off.createGain();

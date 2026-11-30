@@ -4,6 +4,7 @@ import { ImageEditor } from './image-editor.js';
 import { AudioEditor } from './audio-editor.js';
 import { encodeMp3, encodeWav, warmUpEncoder } from './audio-export.js';
 import { burst } from './confetti.js';
+import { makeWhatsAppSticker, whatsappFormatSupported, blobToBase64, OPUS_RATE } from './wa-format.js';
 
 const $ = (id) => document.getElementById(id);
 const ua = navigator.userAgent;
@@ -237,6 +238,84 @@ $('platform-hint').textContent = isIOS
   : isAndroid
     ? 'Los archivos quedan en la carpeta Descargas de tu celular.'
     : 'Estás en un computador: abre esta página en tu celular para crear el sticker allí, o pásale los dos archivos a tu teléfono.';
+
+// ---------- Opción A: enviar con sonido por WhatsApp Web (extensión) ----------
+const sendBtn = $('send-ext');
+const sendStatus = $('send-status');
+
+const extensionVersion = () => document.documentElement.dataset.stickerSonoroExt || null;
+
+function updateSendPanel() {
+  const hasExt = !!extensionVersion();
+  $('send-mobile').hidden = !isMobile;
+  $('send-ready').hidden = isMobile || !hasExt;
+  $('send-install').hidden = isMobile || hasExt;
+}
+window.addEventListener('sticker-sonoro-ext', updateSendPanel);
+updateSendPanel();
+
+function setSend(text, kind = '') {
+  sendStatus.textContent = text;
+  sendStatus.className = `send-status${kind ? ` is-${kind}` : ''}`;
+}
+
+let sendSeq = 0;
+function askExtension(payload, onProgress) {
+  return new Promise((resolve) => {
+    const id = `send-${Date.now()}-${++sendSeq}`;
+    const onMsg = (e) => {
+      if (e.source !== window || e.origin !== location.origin) return;
+      const d = e.data;
+      if (!d || d.source !== 'sticker-sonoro-ext' || d.id !== id) return;
+      if (d.kind === 'progress') onProgress(d.text);
+      if (d.kind === 'result') {
+        window.removeEventListener('message', onMsg);
+        resolve(d);
+      }
+    };
+    window.addEventListener('message', onMsg);
+    window.postMessage({ source: 'sticker-sonoro-page', kind: 'send', id, payload }, location.origin);
+  });
+}
+
+sendBtn.addEventListener('click', async () => {
+  if (!img.src || !audio.ready) { toast('Primero crea el sticker.'); return; }
+  if (!whatsappFormatSupported()) {
+    setSend('Este navegador no puede preparar el formato de WhatsApp. Usa Chrome o Edge actualizados.', 'error');
+    return;
+  }
+  sendBtn.disabled = true;
+  $('send-label').textContent = 'Enviando…';
+  audio.stop();
+  stopSticker();
+  try {
+    setSend('Preparando el sticker en el formato de WhatsApp…');
+    img.draw();
+    const clip = await audio.renderClip(OPUS_RATE);
+    const pkg = await makeWhatsAppSticker(img.canvas, clip);
+    const payload = {
+      webp: await blobToBase64(pkg.webp),
+      ogg: await blobToBase64(pkg.ogg),
+      seconds: pkg.seconds,
+      openForward: true,
+    };
+    const res = await askExtension(payload, (t) => setSend(t));
+    if (res.ok) {
+      setSend(res.forwardOpened
+        ? '¡Listo! Quedó en tu chat contigo y se abrió «Reenviar» en WhatsApp Web.'
+        : '¡Listo! Quedó en tu chat contigo en WhatsApp Web. Desde ahí lo puedes reenviar.', 'ok');
+      burst();
+    } else {
+      setSend(res.error || 'No se pudo enviar.', 'error');
+    }
+  } catch (err) {
+    console.error(err);
+    setSend(err.message || 'No se pudo preparar el sticker.', 'error');
+  } finally {
+    sendBtn.disabled = false;
+    $('send-label').textContent = 'Enviar con WhatsApp Web';
+  }
+});
 
 // ---------- Hacer otro ----------
 $('start-over').addEventListener('click', () => {

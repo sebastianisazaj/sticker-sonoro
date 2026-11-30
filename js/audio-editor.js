@@ -540,8 +540,8 @@ export class AudioEditor {
     this.el.play.querySelector('span').textContent = 'Escuchar';
   }
 
-  renderClip() {
-    return renderClip(this.buffer, this.selStart, this.selEnd - this.selStart, { fade: this.fade, gain: this.gain() });
+  renderClip(rate) {
+    return renderClip(this.buffer, this.selStart, this.selEnd - this.selStart, { fade: this.fade, gain: this.gain(), rate });
   }
 }
 

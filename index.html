@@ -317,7 +317,37 @@
         <button type="button" class="btn btn--accent-deep btn--block" id="share-both" hidden><svg class="ic"><use href="#i-share"/></svg>Compartir los dos archivos</button>
         <p class="note" id="platform-hint"></p>
 
-        <h3 class="guide-title">Ahora júntalos en WhatsApp</h3>
+        <!-- Opción A: enviar con sonido desde WhatsApp Web -->
+        <section class="send-wa" id="send-wa" aria-labelledby="t-send">
+          <span class="opt-tag">Opción A · computador</span>
+          <h3 class="guide-title" id="t-send">Envíalo ya con sonido desde WhatsApp Web</h3>
+          <p class="send-lead">Funciona aunque tu cuenta todavía no tenga el botón de ondas. El sticker llega a tu chat contigo mismo y se abre <b>Reenviar</b> para mandarlo a quien quieras. En el celular, tócalo y elige <b>Añadir a Favoritos</b>.</p>
+
+          <div id="send-ready" hidden>
+            <button type="button" class="btn btn--send btn--block" id="send-ext"><svg class="ic"><use href="#i-send"/></svg><span id="send-label">Enviar con WhatsApp Web</span></button>
+            <p class="send-status" id="send-status" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="install" id="send-install" hidden>
+            <p class="install-title">Instala la extensión (1 minuto, solo la primera vez)</p>
+            <ol class="install-steps">
+              <li><a class="btn btn--dark btn--sm" href="descargas/sticker-sonoro-extension.zip" download><svg class="ic"><use href="#i-download"/></svg>Descargar la extensión</a> y descomprime el ZIP.</li>
+              <li>En Chrome o Edge abre <code>chrome://extensions</code> (o <code>edge://extensions</code>) y activa <b>Modo de desarrollador</b>.</li>
+              <li>Toca <b>Cargar descomprimida</b> y elige la carpeta que descomprimiste.</li>
+              <li>Recarga esta página: aquí aparecerá el botón <b>Enviar con WhatsApp Web</b>.</li>
+            </ol>
+          </div>
+
+          <p class="send-mobile" id="send-mobile" hidden>Esta opción funciona desde un computador con Chrome o Edge. Desde el celular usa la opción B.</p>
+
+          <details class="faq faq--risk">
+            <summary>¿Es seguro?</summary>
+            <p>La extensión es nuestra y su código está en el repositorio. Solo actúa en esta página y en web.whatsapp.com, y no envía tus datos a ningún servidor propio. Pero no es oficial: usa funciones internas de WhatsApp Web y activa en tu pestaña los stickers con sonido que WhatsApp aún no te ha habilitado. WhatsApp podría restringir cuentas que usan extensiones no oficiales, y una actualización de WhatsApp Web puede romperla.</p>
+          </details>
+        </section>
+
+        <span class="opt-tag opt-tag--b">Opción B · celular</span>
+        <h3 class="guide-title guide-title--b">Júntalos en WhatsApp desde el celular</h3>
         <ol class="guide">
           <li>
             <span class="g-n">1</span>

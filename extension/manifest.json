@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Sticker Sonoro para WhatsApp Web",
+  "version": "1.0.0",
+  "description": "Envía desde WhatsApp Web los stickers con sonido que preparas en Sticker Sonoro. Proyecto independiente, sin relación con WhatsApp ni Meta.",
+  "icons": { "16": "icon.png", "48": "icon.png", "128": "icon.png" },
+  "action": { "default_title": "Sticker Sonoro", "default_icon": "icon.png" },
+  "host_permissions": ["https://web.whatsapp.com/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://sebastianisazaj.github.io/sticker-sonoro/*",
+        "http://localhost:5178/*",
+        "http://127.0.0.1:5178/*"
+      ],
+      "js": ["page-bridge.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://web.whatsapp.com/*"],
+      "js": ["wa-bridge.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://web.whatsapp.com/*"],
+      "js": ["wa-sender.js"],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ]
+}
