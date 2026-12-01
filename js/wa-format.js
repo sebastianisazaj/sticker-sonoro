@@ -45,9 +45,9 @@ export async function makeWhatsAppSticker(editor, clip, { emojis = ['🔊'] } = 
   }
   if (ogg.length > AUDIO_MAX) throw new Error('The audio is too long for WhatsApp (over ~1 MB even at low quality). Make it shorter.');
   const meta = {
-    'sticker-pack-id': 'sticker-sonoro',
-    'sticker-pack-name': 'Sticker Sonoro',
-    'sticker-pack-publisher': 'Sebotas',
+    'sticker-pack-id': 'sebotas-github',
+    'sticker-pack-name': 'Sebotas',
+    'sticker-pack-publisher': 'GitHub',
     emojis,
     'sound-sha256': await sha256b64(ogg),
   };
@@ -126,7 +126,7 @@ export function buildOggOpus(packets, preSkip, totalSamples) {
   hv.setInt16(16, 0, true);            // ganancia
   head[18] = 0;                        // mapeo de canales
 
-  const vendor = bytesOf('Sticker Sonoro');
+  const vendor = bytesOf('Sebotas');
   const tags = new Uint8Array(8 + 4 + vendor.length + 4);
   tags.set(bytesOf('OpusTags'), 0);
   new DataView(tags.buffer).setUint32(8, vendor.length, true);
@@ -227,9 +227,9 @@ export async function buildStickerWebp(editor, staticMs, meta) {
 // Animated WebP for downloading (no sound metadata).
 export async function makeAnimatedWebp(editor) {
   return buildStickerWebp(editor, 2000, {
-    'sticker-pack-id': 'sticker-sonoro',
-    'sticker-pack-name': 'Sticker Sonoro',
-    'sticker-pack-publisher': 'Sebotas',
+    'sticker-pack-id': 'sebotas-github',
+    'sticker-pack-name': 'Sebotas',
+    'sticker-pack-publisher': 'GitHub',
     emojis: ['🔊'],
   });
 }
