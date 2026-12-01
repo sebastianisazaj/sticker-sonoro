@@ -18,7 +18,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
 // El ícono de la extensión abre la página de Sticker Talk
 chrome.action.onClicked.addListener(() => {
-  chrome.tabs.create({ url: 'https://sebastianisazaj.github.io/sticker-sonoro/' });
+  chrome.tabs.create({ url: 'https://sebastianisazaj.github.io/sticker-talk/' });
 });
 
 async function handleSend(msg, pageTabId) {

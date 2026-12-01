@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Sticker Talk for WhatsApp Web",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Send the stickers with sound you make in Sticker Talk from WhatsApp Web. Independent project, not affiliated with WhatsApp or Meta.",
   "icons": { "16": "icon.png", "48": "icon.png", "128": "icon.png" },
   "action": { "default_title": "Sticker Talk", "default_icon": "icon.png" },
@@ -10,7 +10,7 @@
   "content_scripts": [
     {
       "matches": [
-        "https://sebastianisazaj.github.io/sticker-sonoro/*",
+        "https://sebastianisazaj.github.io/sticker-talk/*",
         "http://localhost:5178/*",
         "http://127.0.0.1:5178/*"
       ],

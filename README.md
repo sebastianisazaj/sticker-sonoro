@@ -2,7 +2,7 @@
 
 A web app for making **WhatsApp stickers with sound**: pick an image, add audio (10 s, or up to 3 min with the extension) (upload it, take it from a video or record your voice) and send it to WhatsApp as one sticker that plays its sound.
 
-**Site:** https://sebastianisazaj.github.io/sticker-sonoro/
+**Site:** https://sebastianisazaj.github.io/sticker-talk/
 
 ## How it works
 
@@ -39,11 +39,11 @@ The [`extension/`](extension) folder is a Chrome/Edge extension (Manifest V3) th
 
 ### Install (step by step)
 
-1. Download [`downloads/sticker-sonoro-extension.zip`](downloads/sticker-sonoro-extension.zip).
-2. Right-click the ZIP → **Extract All** → **Extract**. You get a `sticker-sonoro-extension` folder with `manifest.json` directly inside it.
+1. Download [`downloads/sticker-talk-extension.zip`](downloads/sticker-talk-extension.zip).
+2. Right-click the ZIP → **Extract All** → **Extract**. You get a `sticker-talk-extension` folder with `manifest.json` directly inside it.
 3. In Chrome open `chrome://extensions` (in Edge, `edge://extensions`).
 4. Turn on **Developer mode** (top right in Chrome, left panel in Edge).
-5. Click **Load unpacked** and select the `sticker-sonoro-extension` folder, the one that contains `manifest.json`.
+5. Click **Load unpacked** and select the `sticker-talk-extension` folder, the one that contains `manifest.json`.
 6. Reload the Sticker Talk page. The **Send with WhatsApp Web** button appears in option A.
 
 If Chrome says *"Manifest file is missing or unreadable"*, you selected a folder that doesn't directly contain `manifest.json`. Open the folders until you see `manifest.json` and select that folder.

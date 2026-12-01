@@ -39,9 +39,9 @@ html, n = re.subn(r"  <!-- assets:start.*?<!-- assets:end -->", lambda _: block,
 if n != 1:
     raise SystemExit("assets:start/assets:end markers not found in index.html")
 
-zip_path = root / "downloads" / "sticker-sonoro-extension.zip"
-html = re.sub(r'href="downloads/sticker-sonoro-extension\.zip(\?v=[0-9a-f]+)?"',
-              f'href="downloads/sticker-sonoro-extension.zip?v={short_hash(zip_path)}"', html)
+zip_path = root / "downloads" / "sticker-talk-extension.zip"
+html = re.sub(r'href="downloads/sticker-talk-extension\.zip(\?v=[0-9a-f]+)?"',
+              f'href="downloads/sticker-talk-extension.zip?v={short_hash(zip_path)}"', html)
 
 # Link-preview image: a new URL makes WhatsApp and other apps fetch the new picture
 og_path = root / "assets" / "og.png"
