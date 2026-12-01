@@ -1,4 +1,4 @@
-/* Sticker Sonoro — estilos */
+/* Sticker Talk — styles */
 
 *,
 *::before,
@@ -811,3 +811,7 @@ input[type="range"]::-moz-range-thumb {
 .vsound-ready p { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 10px; font-size: .9rem; color: var(--ink-2); }
 .vsound-ready p .ic { width: 18px; height: 18px; margin-top: 1px; color: var(--accent); stroke-width: 3; }
 .vsound-ready b { color: var(--ink); }
+
+/* Brand: "Sticker Talk" with "By Sebotas" underneath */
+.brand-text { display: grid; line-height: 1.1; }
+.brand-text small { font-family: var(--body); font-weight: 700; font-size: .72rem; letter-spacing: 0; color: var(--ink-2); }

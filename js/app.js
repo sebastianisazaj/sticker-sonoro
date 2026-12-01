@@ -1,4 +1,4 @@
-// Sticker Sonoro — une la imagen y el audio, genera los archivos y guía el último paso.
+// Sticker Talk — joins the image and the sound, builds the files and guides the last step.
 
 import { ImageEditor } from './image-editor.js';
 import { AudioEditor } from './audio-editor.js';
@@ -392,8 +392,8 @@ async function makeSticker() {
       animated: img.animated,
       pngMeta: stillMeta,
       dur: clip.duration,
-      pngName: `sticker-sonoro-${stamp}.${stillExt}`,
-      audName: `sticker-sonoro-${stamp}.${ext}`,
+      pngName: `sticker-talk-${stamp}.${stillExt}`,
+      audName: `sticker-talk-${stamp}.${ext}`,
       pngUrl: URL.createObjectURL(still),
       audUrl: URL.createObjectURL(aud),
     };

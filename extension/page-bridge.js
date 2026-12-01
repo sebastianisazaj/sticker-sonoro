@@ -1,4 +1,4 @@
-// Puente entre la página de Sticker Sonoro y la extensión.
+// Puente entre la página de Sticker Talk y la extensión.
 // Corre en la página (mundo aislado): avisa que la extensión está instalada
 // y pasa los pedidos de envío al service worker.
 

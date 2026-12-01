@@ -272,7 +272,7 @@
         const r = await publish(d.payload || {}, progress);
         answer({ ok: true, ...r });
       } catch (err) {
-        console.warn('[Sticker Sonoro]', err);
+        console.warn('[Sticker Talk]', err);
         answer({ ok: false, error: String((err && err.message) || err) });
       }
     }
