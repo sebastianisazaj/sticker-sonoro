@@ -626,7 +626,7 @@ function boing() {
 
 // ---------- Compartir la página ----------
 const pageUrl = location.href.split('#')[0].split('?')[0];
-$('share-page').href = `https://wa.me/?text=${encodeURIComponent(`Make WhatsApp stickers that talk 🔊 ${pageUrl}`)}`;
+$('share-page').href = `https://wa.me/?text=${encodeURIComponent(`Sticker Talk, By Sebotas: make WhatsApp stickers that talk 🔊 ${pageUrl}`)}`;
 
 // ---------- Utilidades ----------
 function radioGroup(id, key, onPick) {

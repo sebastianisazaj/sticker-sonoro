@@ -43,5 +43,10 @@ zip_path = root / "downloads" / "sticker-sonoro-extension.zip"
 html = re.sub(r'href="downloads/sticker-sonoro-extension\.zip(\?v=[0-9a-f]+)?"',
               f'href="downloads/sticker-sonoro-extension.zip?v={short_hash(zip_path)}"', html)
 
+# Link-preview image: a new URL makes WhatsApp and other apps fetch the new picture
+og_path = root / "assets" / "og.png"
+html = re.sub(r'(<meta property="og:image" content="[^"]*/assets/og\.png)(\?v=[0-9a-f]+)?"',
+              lambda m: f'{m.group(1)}?v={short_hash(og_path)}"', html)
+
 index.write_text(html, encoding="utf-8")
-print(f"stamped {len(imports)} modules, styles.css and the extension ZIP")
+print(f"stamped {len(imports)} modules, styles.css, the extension ZIP and og.png")
